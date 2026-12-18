@@ -121,7 +121,7 @@ export function AdminSidebar({ email, pendingDispatch }: { email: string; pendin
   return (
     <>
       {/* Mobile: bottom navigation */}
-      <div className="flex sm:hidden print:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-100" style={{ boxShadow: '0 -4px 20px rgba(52,84,87,0.06)' }}>
+      <div className="admin-mobile-nav flex sm:hidden print:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-100" style={{ boxShadow: '0 -4px 20px rgba(52,84,87,0.06)' }}>
         {ALL_NAV_ITEMS.map(item => {
           const active = isActive(pathname, item.href);
           const Icon = item.icon;
@@ -130,7 +130,7 @@ export function AdminSidebar({ email, pendingDispatch }: { email: string; pendin
               key={item.href}
               href={item.href}
               className="flex-1 flex flex-col items-center justify-center gap-1 py-2.5 relative transition-colors duration-200"
-              style={{ color: active ? '#345457' : '#9AA6A4' }}
+              style={{ color: active ? '#28494B' : '#657570' }}
             >
               {active && (
                 <span
@@ -155,7 +155,7 @@ export function AdminSidebar({ email, pendingDispatch }: { email: string; pendin
         <Link
           href="/"
           className="flex-1 flex flex-col items-center justify-center gap-1 py-2.5"
-          style={{ color: '#9AA6A4' }}
+          style={{ color: '#657570' }}
         >
           <IconStore />
           <span className="text-[10px] font-medium">Tienda</span>
@@ -193,11 +193,11 @@ export function AdminSidebar({ email, pendingDispatch }: { email: string; pendin
 
       {/* Desktop: sidebar */}
       <aside
-        className="w-60 shrink-0 hidden sm:flex sm:fixed sm:inset-y-0 sm:left-0 flex-col overflow-y-auto z-30 print:hidden"
-        style={{ backgroundColor: '#FCFBF8', borderRight: '1px solid rgba(0,0,0,0.05)' }}
+        className="admin-sidebar w-60 shrink-0 hidden sm:flex sm:fixed sm:inset-y-0 sm:left-0 flex-col overflow-y-auto z-30 print:hidden"
+
       >
         {/* Logo */}
-        <div className="px-5 pt-6 pb-5 border-b border-gray-100">
+        <div className="admin-sidebar-brand">
           <Link href="/admin" className="block">
             <div
               role="img"
@@ -205,7 +205,7 @@ export function AdminSidebar({ email, pendingDispatch }: { email: string; pendin
               style={{
                 height: '36px',
                 aspectRatio: '460 / 125',
-                backgroundColor: '#345457',
+                backgroundColor: '#FAF7F2',
                 WebkitMaskImage: 'url(/logo.png)',
                 maskImage: 'url(/logo.png)',
                 WebkitMaskSize: 'contain',
@@ -220,10 +220,10 @@ export function AdminSidebar({ email, pendingDispatch }: { email: string; pendin
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-3 py-4 space-y-5">
+        <nav className="admin-sidebar-nav flex-1">
           {NAV_SECTIONS.map(section => (
             <div key={section.label}>
-              <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-gray-400">
+              <p className="admin-nav-section">
                 {section.label}
               </p>
               <div className="space-y-0.5">
@@ -234,33 +234,9 @@ export function AdminSidebar({ email, pendingDispatch }: { email: string; pendin
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200"
-                      style={
-                        active
-                          ? {
-                              backgroundColor: 'rgba(52,84,87,0.08)',
-                              color: '#345457',
-                              borderLeft: '2.5px solid #345457',
-                              paddingLeft: '10px',
-                            }
-                          : {
-                              color: '#6B7280',
-                              borderLeft: '2.5px solid transparent',
-                              paddingLeft: '10px',
-                            }
-                      }
-                      onMouseEnter={e => {
-                        if (!active) {
-                          (e.currentTarget as HTMLAnchorElement).style.backgroundColor = 'rgba(52,84,87,0.05)';
-                          (e.currentTarget as HTMLAnchorElement).style.color = '#345457';
-                        }
-                      }}
-                      onMouseLeave={e => {
-                        if (!active) {
-                          (e.currentTarget as HTMLAnchorElement).style.backgroundColor = '';
-                          (e.currentTarget as HTMLAnchorElement).style.color = '#6B7280';
-                        }
-                      }}
+                      className="admin-nav-link"
+                      aria-current={active ? 'page' : undefined}
+                      data-active={active || undefined}
                     >
                       <span className="flex items-center gap-2.5">
                         <Icon />
@@ -286,25 +262,25 @@ export function AdminSidebar({ email, pendingDispatch }: { email: string; pendin
         </nav>
 
         {/* Footer */}
-        <div className="px-4 py-4 border-t border-gray-100 space-y-2">
+        <div className="admin-sidebar-footer">
           <div className="flex items-center gap-2.5 px-1 mb-3">
             <Avatar email={email} />
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-gray-700 truncate">
+              <p className="text-[12px] font-semibold text-[#FAF7F2] truncate">
                 {email.split('@')[0]}
               </p>
-              <p className="text-[10px] text-gray-400 truncate">{email}</p>
+              <p className="text-[11px] text-[#C5D4CF] truncate">{email}</p>
             </div>
           </div>
           <Link
             href="/"
-            className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-[13px] font-medium border border-gray-200 text-gray-500 hover:border-[#345457] hover:text-[#345457] hover:bg-[rgba(52,84,87,0.04)] transition-all duration-200"
+            className="admin-sidebar-store"
           >
             <IconStore /> Ver tienda
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full px-3 py-2 rounded-xl text-[13px] font-medium text-gray-400 hover:text-red-400 hover:bg-red-50 transition-all duration-200 text-left"
+            className="admin-sidebar-logout"
           >
             Cerrar sesión
           </button>

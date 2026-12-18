@@ -92,13 +92,13 @@ export function SalesChart() {
       : annualData.map(p => ({ label: String(p.year), Ventas: p.ventas, Gastos: p.gastos, Envíos: p.envios }));
 
   return (
-    <div className="rounded-2xl bg-white p-5 sm:p-6" style={{ boxShadow: '0 4px 20px rgba(52,84,87,0.06)' }}>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h2 className="text-base font-bold" style={{ color: '#345457' }}>Ventas, gastos y envíos</h2>
+    <div className="admin-panel admin-sales-panel">
+      <div className="admin-panel-header">
+        <div><h2>Ventas, gastos y envíos</h2><p>Montos en ARS · Envíos en unidades</p></div>
         <div className="flex flex-wrap gap-2">
           {view === 'mensual' && (
             <select
-              value={year}
+              value={year} aria-label="Año del gráfico"
               onChange={e => setYear(Number(e.target.value))}
               className="rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-600 outline-none focus:border-[#345457] cursor-pointer"
             >
@@ -107,38 +107,38 @@ export function SalesChart() {
               ))}
             </select>
           )}
-          <button onClick={() => setView('mensual')} className={pillClass(view === 'mensual')}>Mensual</button>
-          <button onClick={() => setView('anual')} className={pillClass(view === 'anual')}>Anual</button>
+          <button aria-pressed={view === 'mensual'} onClick={() => setView('mensual')} className={pillClass(view === 'mensual')}>Mensual</button>
+          <button aria-pressed={view === 'anual'} onClick={() => setView('anual')} className={pillClass(view === 'anual')}>Anual</button>
         </div>
       </div>
 
       {loading ? (
         <ChartSkeleton />
       ) : !hasData ? (
-        <div className="h-72 flex flex-col items-center justify-center gap-3">
+        <div className="admin-chart-empty">
           <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(52,84,87,0.06)' }}>
             <span className="text-lg">📊</span>
           </div>
-          <p className="text-sm text-gray-400">Todavía no hay datos para este período.</p>
+          <p className="text-sm text-[#657570]">Todavía no hay datos para este período.</p>
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={320}>
+        <ResponsiveContainer width="100%" height={300}>
           <ComposedChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#EEF2F1" />
-            <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#9AA6A4' }} axisLine={{ stroke: '#EEF2F1' }} tickLine={false} />
+            <CartesianGrid vertical={false} strokeDasharray="3 4" stroke="#E4E9E5" />
+            <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#657570' }} axisLine={{ stroke: '#EEF2F1' }} tickLine={false} />
             <YAxis
               yAxisId="money"
-              tick={{ fontSize: 11, fill: '#9AA6A4' }}
+              tick={{ fontSize: 11, fill: '#657570' }}
               axisLine={false}
               tickLine={false}
               tickFormatter={v => new Intl.NumberFormat('es-AR', { notation: 'compact' }).format(v)}
             />
-            <YAxis yAxisId="count" orientation="right" tick={{ fontSize: 11, fill: '#9AA6A4' }} axisLine={false} tickLine={false} allowDecimals={false} />
+            <YAxis yAxisId="count" orientation="right" tick={{ fontSize: 11, fill: '#657570' }} axisLine={false} tickLine={false} allowDecimals={false} />
             <Tooltip formatter={tooltipFormatter} contentStyle={{ borderRadius: 12, border: '1px solid #EEF2F1', fontSize: 13 }} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar yAxisId="money" dataKey="Ventas" fill="#345457" radius={[6, 6, 0, 0]} />
-            <Bar yAxisId="money" dataKey="Gastos" fill="#C8A86B" radius={[6, 6, 0, 0]} />
-            <Line yAxisId="count" type="monotone" dataKey="Envíos" stroke="#B85C5C" strokeWidth={2} dot={{ r: 3 }} />
+            <Bar yAxisId="money" dataKey="Ventas" fill="#28494B" radius={[6, 6, 0, 0]} />
+            <Bar yAxisId="money" dataKey="Gastos" fill="#C5A46D" radius={[6, 6, 0, 0]} />
+            <Line yAxisId="count" type="monotone" dataKey="Envíos" stroke="#98745E" strokeWidth={2.5} dot={{ r: 3, fill: '#fff' }} />
           </ComposedChart>
         </ResponsiveContainer>
       )}

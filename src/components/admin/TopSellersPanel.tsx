@@ -33,7 +33,7 @@ function getPeriodRange(key: PeriodKey): { from: string; to: string } {
   return { from: `${now.getFullYear()}-01-01`, to: `${now.getFullYear() + 1}-01-01` };
 }
 
-const MEDALS = ['🥇', '🥈', '🥉'];
+
 
 function SkeletonRow() {
   return (
@@ -54,22 +54,22 @@ function RankedList({ title, items, loading }: { title: string; items: TopSeller
   const max = items.length > 0 ? items[0].quantity : 0;
 
   return (
-    <div className="min-w-0">
+    <div className="admin-ranking-list min-w-0">
       <h3 className="text-sm font-bold mb-3" style={{ color: '#345457' }}>{title}</h3>
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)}
         </div>
       ) : items.length === 0 ? (
-        <div className="py-6 text-center">
-          <p className="text-sm text-gray-400">Sin ventas en este período.</p>
+        <div className="admin-ranking-empty">
+          <p className="text-sm text-[#657570]">Sin ventas en este período.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
           {items.map((item, i) => (
             <div key={item.label} className="flex items-center gap-3">
-              <span className="text-sm w-4 shrink-0 text-center">
-                {i < 3 ? MEDALS[i] : <span className="text-[12px] text-gray-400">{i + 1}</span>}
+              <span className="admin-rank-number">
+                {i + 1}
               </span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-1">
@@ -83,7 +83,7 @@ function RankedList({ title, items, loading }: { title: string; items: TopSeller
                     className="h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${max > 0 ? (item.quantity / max) * 100 : 0}%`,
-                      backgroundColor: i === 0 ? '#C8A86B' : i === 1 ? '#9AB8BB' : '#C8D5D6',
+                      backgroundColor: i === 0 ? '#C5A46D' : '#6F9188',
                     }}
                   />
                 </div>
@@ -122,19 +122,19 @@ export function TopSellersPanel() {
   }, [period, loadData]);
 
   return (
-    <div className="rounded-2xl bg-white p-5 sm:p-6" style={{ boxShadow: '0 4px 20px rgba(52,84,87,0.06)' }}>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h2 className="text-base font-bold" style={{ color: '#345457' }}>Más vendidos</h2>
-        <div className="flex items-center gap-1.5">
+    <div className="admin-panel admin-ranking-panel">
+      <div className="admin-panel-header">
+        <h2>Más vendidos</h2>
+        <div className="flex flex-wrap items-center gap-1.5">
           {PERIODS.map(p => (
             <button
               key={p.key}
-              onClick={() => setPeriod(p.key)}
+              aria-pressed={period === p.key} onClick={() => setPeriod(p.key)}
               className="px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-200"
               style={
                 period === p.key
                   ? { backgroundColor: '#345457', color: '#fff' }
-                  : { backgroundColor: 'transparent', color: '#9AA6A4', border: '1px solid #E5E7EB' }
+                  : { backgroundColor: 'transparent', color: '#50635E', border: '1px solid #E5E7EB' }
               }
             >
               {p.label}
@@ -145,7 +145,7 @@ export function TopSellersPanel() {
 
       {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
 
-      <div className="grid sm:grid-cols-2 gap-8">
+      <div className="admin-rankings">
         <RankedList
           title="Por género"
           items={result?.categories ?? []}

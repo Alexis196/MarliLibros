@@ -61,44 +61,44 @@ function TrendBadge({ delta }: { delta: number | null }) {
   );
 }
 
-function InsightsSection({ insights }: { insights: DashboardInsight[] }) {
-  if (insights.length === 0) return null;
+function MetricIcon({ kind }: { kind: string }) {
   return (
-    <div className="rounded-2xl overflow-hidden mb-8" style={{ border: '1px solid rgba(52,84,87,0.10)' }}>
-      {insights.map((insight, i) => (
-        <div
-          key={i}
-          className="flex items-center gap-3 px-4 py-3 text-sm"
-          style={{
-            backgroundColor:
-              insight.severity === 'warning'
-                ? 'rgba(200,168,107,0.08)'
-                : insight.severity === 'success'
-                ? 'rgba(52,84,87,0.05)'
-                : 'rgba(52,84,87,0.03)',
-            borderTop: i > 0 ? '1px solid rgba(52,84,87,0.06)' : undefined,
-          }}
-        >
-          <span className="text-base shrink-0">{insight.icon}</span>
-          <span
-            style={{
-              color: insight.severity === 'warning' ? '#9A7A3A' : insight.severity === 'success' ? '#345457' : '#5A7274',
-            }}
-          >
-            {insight.text}
-          </span>
-        </div>
-      ))}
-    </div>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {kind === 'dispatch' && <><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7" /><circle cx="7" cy="18" r="2" /><circle cx="18" cy="18" r="2" /></>}
+      {kind === 'orders' && <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M9 10h6M9 14h6" /></>}
+      {kind === 'revenue' && <><path d="M4 19V5M4 19h16M8 15l4-4 3 2 5-6M16 7h4v4" /></>}
+      {kind === 'ticket' && <><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4zM13 7v2m0 3v1m0 3v1" /></>}
+      {kind === 'total' && <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h3" /></>}
+    </svg>
   );
 }
 
+function InsightsSection({ insights, hasPendingOrders }: { insights: DashboardInsight[]; hasPendingOrders: boolean }) {
+  if (insights.length === 0) return null;
+
+  return (
+    <section className="admin-insights" aria-label="Avisos del negocio">
+      {insights.map(insight => (
+        <div key={insight.text} className="admin-insight" data-severity={insight.severity}>
+          <span className="admin-insight-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              {insight.severity === 'success' ? <path d="m8 12 3 3 5-6" /> : <path d="M12 8v5m0 3h.01" />}
+            </svg>
+          </span>
+          <span>{insight.text}</span>
+        </div>
+      ))}
+      {hasPendingOrders && <Link href="/admin/pedidos" className="admin-insight-action">Gestionar pedidos <span aria-hidden="true">→</span></Link>}
+    </section>
+  );
+}
 export default async function AdminDashboardPage() {
   const stats = await getDashboardStats();
 
   const cards = [
     {
-      label: 'Por despachar',
+      label: 'Por despachar', kind: 'dispatch',
       value: String(stats.pendingDispatch),
       delta: null,
       accent: stats.pendingDispatch > 0,
@@ -107,7 +107,7 @@ export default async function AdminDashboardPage() {
       sub: stats.pendingDispatch > 0 ? 'Requieren envío' : 'Al día ✓',
     },
     {
-      label: 'Pedidos de hoy',
+      label: 'Pedidos de hoy', kind: 'orders',
       value: String(stats.ordersToday),
       delta: null,
       accent: false,
@@ -116,7 +116,7 @@ export default async function AdminDashboardPage() {
       sub: `${stats.ordersThisMonth} este mes`,
     },
     {
-      label: 'Facturación del mes',
+      label: 'Facturación del mes', kind: 'revenue',
       value: formatPrice(stats.revenueThisMonth),
       delta: stats.revenueDelta,
       accent: false,
@@ -125,7 +125,7 @@ export default async function AdminDashboardPage() {
       sub: 'vs. mes anterior',
     },
     {
-      label: 'Ticket promedio',
+      label: 'Ticket promedio', kind: 'ticket',
       value: formatPrice(stats.averageTicketThisMonth),
       delta: stats.ticketDelta,
       accent: false,
@@ -134,7 +134,7 @@ export default async function AdminDashboardPage() {
       sub: `${stats.ordersThisMonth} pedidos aprobados`,
     },
     {
-      label: 'Facturación total',
+      label: 'Facturación total', kind: 'total',
       value: formatPrice(stats.totalRevenue),
       delta: null,
       accent: false,
@@ -144,73 +144,62 @@ export default async function AdminDashboardPage() {
     },
   ];
 
-  return (
-    <div>
-      <h1 className="text-2xl font-bold mb-6" style={{ color: '#345457', fontFamily: 'var(--font-playfair)' }}>
-        Dashboard
-      </h1>
+  const dateLabel = new Intl.DateTimeFormat('es-AR', {
+    dateStyle: 'long',
+    timeZone: 'America/Argentina/Buenos_Aires',
+  }).format(new Date());
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+  return (
+    <div className="admin-dashboard">
+      <header className="admin-dashboard-header">
+        <div>
+          <p className="admin-dashboard-date">{dateLabel}</p>
+          <h1>Dashboard</h1>
+          <p className="admin-dashboard-description">Resumen de ventas y actividad de tu librería.</p>
+        </div>
+        <Link href="/admin/pedidos" className="admin-primary-action">Ver pedidos <span aria-hidden="true">→</span></Link>
+      </header>
+
+      <div className="admin-metrics">
         {cards.map(card => {
           const inner = (
-            <div
-              className="rounded-2xl bg-white p-4 sm:p-5 h-full flex flex-col transition-all duration-200 hover:-translate-y-0.5"
-              style={{
-                boxShadow: card.urgent
-                  ? '0 4px 20px rgba(200,168,107,0.18)'
-                  : '0 4px 20px rgba(52,84,87,0.06)',
-                border: card.urgent
-                  ? '1px solid rgba(200,168,107,0.35)'
-                  : card.accent
-                  ? '1px solid rgba(52,84,87,0.12)'
-                  : '1px solid transparent',
-                cursor: card.href ? 'pointer' : 'default',
-              }}
-            >
-              <p className="text-[12px] font-medium text-gray-400 mb-2">{card.label}</p>
-              <p
-                className="text-xl sm:text-2xl font-bold leading-none mb-2"
-                style={{ color: card.urgent ? '#C8A86B' : '#345457' }}
-              >
-                {card.value}
-              </p>
-              <div className="flex items-center gap-1.5 mt-auto">
+            <div className="admin-metric" data-kind={card.kind} data-urgent={card.urgent || undefined} data-accent={card.accent || undefined}>
+              <div className="admin-metric-top">
+                <span className="admin-metric-label">{card.label}</span>
+                <span className="admin-metric-icon"><MetricIcon kind={card.kind} /></span>
+              </div>
+              <p className="admin-metric-value">{card.value}</p>
+              <div className="admin-metric-bottom">
                 {card.delta !== null && <TrendBadge delta={card.delta} />}
-                {card.sub && (
-                  <p className="text-[11px] text-gray-400 truncate">{card.sub}</p>
-                )}
+                <p>{card.sub}</p>
+                {card.href && <span className="ml-auto" aria-hidden="true">↗</span>}
               </div>
             </div>
           );
 
           return card.href ? (
-            <Link key={card.label} href={card.href} className="block">
-              {inner}
-            </Link>
+            <Link key={card.label} href={card.href} className="block min-w-0">{inner}</Link>
           ) : (
-            <div key={card.label}>{inner}</div>
+            <div key={card.label} className="min-w-0">{inner}</div>
           );
         })}
       </div>
 
-      <InsightsSection insights={stats.insights} />
+      <InsightsSection insights={stats.insights} hasPendingOrders={stats.pendingDispatch > 0 || stats.pendingApproval > 0} />
 
-      <div className="mb-8">
+      <div className="admin-analytics-grid">
         <SalesChart />
-      </div>
-
-      <div className="mb-8">
         <TopSellersPanel />
       </div>
 
-      <div className="rounded-2xl bg-white p-5 sm:p-6" style={{ boxShadow: '0 4px 20px rgba(52,84,87,0.06)' }}>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-bold" style={{ color: '#345457' }}>Pedidos recientes</h2>
-          <Link href="/admin/pedidos" className="text-[12px] font-semibold" style={{ color: '#345457' }}>
-            Ver todos →
-          </Link>
-        </div>
+      <section className="admin-panel admin-recent-orders">
+        <div className="admin-panel-header">
+          <div>
+            <h2>Pedidos recientes</h2>
 
+          </div>
+          <Link href="/admin/pedidos" className="admin-panel-link">Ver todos →</Link>
+        </div>
         {stats.recentOrders.length === 0 ? (
           <div className="py-12 flex flex-col items-center gap-3">
             <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(52,84,87,0.06)' }}>
@@ -221,7 +210,7 @@ export default async function AdminDashboardPage() {
           </div>
         ) : (
           <div className="overflow-x-auto -mx-1">
-            <table className="w-full text-sm min-w-[480px]">
+            <table className="admin-orders-table w-full text-sm min-w-[480px]">
               <thead>
                 <tr className="text-left text-[11px] text-gray-400 uppercase tracking-wide">
                   <th className="pb-3 font-semibold px-1">Cliente</th>
@@ -286,7 +275,7 @@ export default async function AdminDashboardPage() {
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const pendingDispatch = await getPendingDispatchCount();
 
   return (
-    <div className="min-h-screen flex flex-col sm:flex-row" style={{ background: '#F7F6F2' }}>
+    <div className="admin-shell min-h-screen flex flex-col sm:flex-row">
       <AdminSidebar email={user.email ?? ''} pendingDispatch={pendingDispatch} />
       <AdminProviders>
         {/* pb-20 on mobile leaves room above the bottom nav bar */}
