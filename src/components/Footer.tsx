@@ -40,7 +40,7 @@ export function Footer() {
             />
             <div className="w-8 h-px mb-3" style={{ backgroundColor: '#C8A86B', opacity: 0.5 }} />
             <p className="text-[12px] text-white/75 leading-relaxed max-w-[260px] mb-3.5">
-              Desde 1999 acompañamos tu pasión por la lectura con una cuidada selección de libros y productos para todas las edades.
+              Acompañamos tu pasión por la lectura con una cuidada selección de libros y productos para todas las edades.
             </p>
             {(SOCIAL_LINKS.whatsapp || SOCIAL_LINKS.instagram) && (
               <div className="flex gap-2.5">
