@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { initMercadoPago, CardPayment } from '@mercadopago/sdk-react';
 import { useCart } from '@/contexts/CartContext';
 import { TransactionalHeader, TransactionalFooter } from '@/components/TransactionalLayout';
 import { MarliLoader } from '@/components/MarliLoader';
+import { CartEmptyState } from '@/components/CartContents';
 import { shippingCostFor } from '@/lib/shipping';
 
 const MP_PUBLIC_KEY = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY;
@@ -46,7 +48,7 @@ type AppliedCoupon = { code: string; discountAmount: number };
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, totalPrice, liveStock, refreshStock } = useCart();
+  const { items, hydrated, totalPrice, liveStock, refreshStock } = useCart();
   const hasStockIssue = items.some(i => {
     const stock = liveStock[i.bookId];
     return typeof stock === 'number' && i.quantity > stock;
@@ -289,16 +291,13 @@ export default function CheckoutPage() {
     if (isCritical) setCardAttempt(n => n + 1);
   }, []);
 
-  if (items.length === 0) {
+  if (!hydrated || items.length === 0) {
     return (
       <>
-        <TransactionalHeader />
-        <main style={{ background: '#F7F6F2', minHeight: '70vh' }}>
-          <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16 text-center">
-            <p className="text-gray-500 text-lg font-medium mb-4">Tu carrito está vacío.</p>
-            <Link href="/catalogo" className="text-sm font-semibold" style={{ color: '#345457' }}>
-              Ver catálogo →
-            </Link>
+        <TransactionalHeader step="payment" />
+        <main className="marli-store marli-transaction">
+          <div className="marli-transaction-container">
+            <div className="marli-checkout-panel">{hydrated ? <CartEmptyState /> : <div className="marli-cart-loading"><MarliLoader size={64} label="Cargando tu carrito" /></div>}</div>
           </div>
         </main>
         <TransactionalFooter />
@@ -308,57 +307,235 @@ export default function CheckoutPage() {
 
   return (
     <>
-      <TransactionalHeader />
-      <main style={{ background: '#F7F6F2', minHeight: '70vh' }}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-          <h1 className="text-2xl sm:text-3xl font-bold mb-8" style={{ color: '#345457', fontFamily: 'var(--font-playfair)' }}>
-            Finalizar compra
-          </h1>
+      <TransactionalHeader step="payment" />
+      <main className="marli-store marli-transaction">
+        <div className="marli-transaction-container">
+          <div className="marli-transaction-heading">
+            <h1>Finalizar compra</h1>
+            <p>Elegí cómo querés pagar y recibir tu pedido.</p>
+          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
-            {/* Medio de pago + datos de envío */}
-            <div className="lg:col-span-2 space-y-6">
-              <div className="rounded-2xl bg-white p-5 sm:p-7" style={{ boxShadow: '0 4px 20px rgba(52,84,87,0.06)' }}>
-                <h2 className="text-base font-bold mb-5" style={{ color: '#345457' }}>Medio de pago</h2>
+          <div className="marli-checkout-grid">
+            <div className="marli-checkout-sections">
+              <section className="marli-checkout-panel">
+                <h2 className="marli-checkout-section-title">Medio de pago</h2>
+                <div className="marli-payment-options" role="group" aria-label="Medio de pago">
+                  <button type="button" disabled={submitting} onClick={() => setActiveTab('card')} aria-pressed={activeTab === 'card'} className="marli-payment-option">
+                    <span className="marli-option-symbol" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h3"/></svg>
+                    </span>
+                    <span><strong>Tarjeta</strong><small>Crédito o débito</small></span>
+                  </button>
+                  <button type="button" disabled={submitting} onClick={() => setActiveTab('mercadopago')} aria-pressed={activeTab === 'mercadopago'} className="marli-payment-option">
+                    <span className="marli-payment-mark" aria-hidden="true">
+                      <Image src="/MP_RGB_HANDSHAKE_pluma_horizontal.svg" alt="" width={78} height={31} />
+                    </span>
+                    <span><strong>Mercado Pago</strong><small>Pago en la plataforma</small></span>
+                  </button>
+                  <button type="button" disabled={submitting} onClick={() => setActiveTab('cash')} aria-pressed={activeTab === 'cash'} className="marli-payment-option">
+                    <span className="marli-option-symbol" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9h1m10 6h1"/></svg>
+                    </span>
+                    <span><strong>Efectivo</strong><small>O transferencia</small></span>
+                  </button>
+                </div>
+              </section>
+              <div className="marli-checkout-panel marli-delivery-panel">
+                <h2 className="marli-checkout-section-title">
+                  {activeTab === 'cash' ? 'Tus datos' : 'Entrega'}
+                </h2>
 
+                {activeTab === 'cash' ? (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="cash-firstName" className="block text-[12px] font-medium text-gray-500 mb-1.5">Nombre</label>
+                        <input
+                          required
+                          type="text"
+                          id="cash-firstName" value={cashForm.firstName}
+                          onChange={updateCash('firstName')}
+                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cash-lastName" className="block text-[12px] font-medium text-gray-500 mb-1.5">Apellido</label>
+                        <input
+                          required
+                          type="text"
+                          id="cash-lastName" value={cashForm.lastName}
+                          onChange={updateCash('lastName')}
+                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="cash-address" className="block text-[12px] font-medium text-gray-500 mb-1.5">Dirección</label>
+                      <input
+                        required
+                        type="text"
+                        placeholder="Calle y número"
+                        id="cash-address" value={cashForm.address}
+                        onChange={updateCash('address')}
+                        className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="cash-phone" className="block text-[12px] font-medium text-gray-500 mb-1.5">Teléfono</label>
+                      <input
+                        required
+                        type="tel"
+                        id="cash-phone" value={cashForm.phone}
+                        onChange={updateCash('phone')}
+                        className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                      />
+                    </div>
+                    <div className="rounded-xl px-4 py-3" style={{ backgroundColor: 'rgba(52,84,87,0.06)' }}>
+                      <p className="text-[13px] font-semibold" style={{ color: '#345457' }}>Pagás en efectivo o por transferencia.</p>
+                      <p className="text-[12px] text-gray-500 mt-1">
+                        Te vamos a contactar por WhatsApp para coordinar la entrega. Si te queda más cómodo, te pasamos el alias del negocio para que hagas una transferencia.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                <>
                 <div className="flex gap-2 mb-6">
                   <button
                     type="button"
-                    onClick={() => setActiveTab('card')}
+                    disabled={submitting} aria-pressed={deliveryMethod === 'shipping'} onClick={() => setDeliveryMethod('shipping')}
                     className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors duration-300 ${
-                      activeTab === 'card'
+                      deliveryMethod === 'shipping'
                         ? 'bg-[#345457] text-white border-[#345457]'
                         : 'bg-white text-gray-500 border-gray-200 hover:border-[#345457]/30 hover:text-[#345457]'
                     }`}
                   >
-                    <span className="sm:hidden">💳 Tarjeta</span>
-                    <span className="hidden sm:inline">💳 Tarjeta de crédito/débito</span>
+                    📦 Envío a domicilio
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('mercadopago')}
+                    disabled={submitting} aria-pressed={deliveryMethod === 'pickup'} onClick={() => setDeliveryMethod('pickup')}
                     className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors duration-300 ${
-                      activeTab === 'mercadopago'
+                      deliveryMethod === 'pickup'
                         ? 'bg-[#345457] text-white border-[#345457]'
                         : 'bg-white text-gray-500 border-gray-200 hover:border-[#345457]/30 hover:text-[#345457]'
                     }`}
                   >
-                    Mercado Pago
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('cash')}
-                    className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors duration-300 ${
-                      activeTab === 'cash'
-                        ? 'bg-[#345457] text-white border-[#345457]'
-                        : 'bg-white text-gray-500 border-gray-200 hover:border-[#345457]/30 hover:text-[#345457]'
-                    }`}
-                  >
-                    💵 Efectivo o transferencia
+                    🏬 Retiro en persona
                   </button>
                 </div>
 
-                {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
+                <div className="space-y-4">
+                  <div>
+                    <label htmlFor="checkout-name" className="block text-[12px] font-medium text-gray-500 mb-1.5">Nombre completo</label>
+                    <input
+                      required
+                      type="text"
+                      id="checkout-name" value={form.name}
+                      onChange={update('name')}
+                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="checkout-email" className="block text-[12px] font-medium text-gray-500 mb-1.5">Email</label>
+                    <input
+                      required
+                      type="email"
+                      id="checkout-email" value={form.email}
+                      onChange={update('email')}
+                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                    />
+                    <p className="text-[11px] text-gray-400 mt-1">A esta dirección te enviamos la confirmación de tu compra.</p>
+                  </div>
+                  <div>
+                    <label htmlFor="checkout-phone" className="block text-[12px] font-medium text-gray-500 mb-1.5">
+                      Teléfono{deliveryMethod === 'pickup' ? '' : ' (opcional)'}
+                    </label>
+                    <input
+                      required={deliveryMethod === 'pickup'}
+                      type="tel"
+                      id="checkout-phone" value={form.phone}
+                      onChange={update('phone')}
+                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                    />
+                  </div>
+
+                  {deliveryMethod === 'pickup' ? (
+                    <div className="rounded-xl px-4 py-3" style={{ backgroundColor: 'rgba(52,84,87,0.06)' }}>
+                      <p className="text-[13px] font-semibold" style={{ color: '#345457' }}>Retirás tu pedido en el local.</p>
+                      <p className="text-[12px] text-gray-500 mt-1">
+                        Te contactamos por email o WhatsApp para coordinar día y horario apenas confirmemos tu pago.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div>
+                        <label htmlFor="checkout-address" className="block text-[12px] font-medium text-gray-500 mb-1.5">Dirección de envío</label>
+                        <input
+                          required
+                          type="text"
+                          placeholder="Calle y número"
+                          id="checkout-address" value={form.address}
+                          onChange={update('address')}
+                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="checkout-city" className="block text-[12px] font-medium text-gray-500 mb-1.5">Barrio / Ciudad</label>
+                        <input
+                          required
+                          type="text"
+                          placeholder="Ej: Palermo, CABA"
+                          id="checkout-city" value={form.city}
+                          onChange={update('city')}
+                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label htmlFor="checkout-province" className="block text-[12px] font-medium text-gray-500 mb-1.5">Provincia</label>
+                          <select
+                            required
+                            id="checkout-province" value={form.province}
+                            onChange={update('province')}
+                            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                          >
+                            <option value="" disabled>Elegir…</option>
+                            {PROVINCES.map(p => (
+                              <option key={p} value={p}>{p}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label htmlFor="checkout-postalCode" className="block text-[12px] font-medium text-gray-500 mb-1.5">Código postal</label>
+                          <input
+                            required
+                            type="text"
+                            id="checkout-postalCode" value={form.postalCode}
+                            onChange={update('postalCode')}
+                            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label htmlFor="checkout-reference" className="block text-[12px] font-medium text-gray-500 mb-1.5">Referencia (piso, depto, entre calles, etc.)</label>
+                        <textarea
+                          required
+                          rows={2}
+                          id="checkout-reference" value={form.reference}
+                          onChange={update('reference')}
+                          placeholder="Ej: Depto 4B, timbre 2, entre San Martín y Belgrano"
+                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+                </>
+                )}
+              </div>
+              <section className="marli-checkout-panel marli-payment-panel">
+                <h2 className="marli-checkout-section-title">{activeTab === 'cash' ? 'Confirmá tu pedido' : 'Confirmá el pago'}</h2>
+                {error && <p role="alert" className="marli-stock-warning mb-4">{error}</p>}
 
                 {hasStockIssue ? (
                   <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
@@ -394,7 +571,7 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={handleMercadoPagoSubmit}
                       disabled={submitting}
-                      className="w-full px-5 py-3 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60"
+                      className="marli-checkout-primary w-full disabled:opacity-60"
                       style={{ backgroundColor: '#345457' }}
                     >
                       {submitting ? 'Redirigiendo a Mercado Pago…' : 'Pagar con Mercado Pago'}
@@ -409,7 +586,7 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={handleCashSubmit}
                       disabled={submitting}
-                      className="w-full px-5 py-3 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60"
+                      className="marli-checkout-primary w-full disabled:opacity-60"
                       style={{ backgroundColor: '#345457' }}
                     >
                       {submitting ? 'Registrando pedido…' : 'Confirmar pedido'}
@@ -419,210 +596,17 @@ export default function CheckoutPage() {
                     </p>
                   </div>
                 )}
-              </div>
-
-              <div className="rounded-2xl bg-white p-5 sm:p-7" style={{ boxShadow: '0 4px 20px rgba(52,84,87,0.06)' }}>
-                <h2 className="text-base font-bold mb-5" style={{ color: '#345457' }}>
-                  {activeTab === 'cash' ? 'Tus datos' : 'Entrega'}
-                </h2>
-
-                {activeTab === 'cash' ? (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Nombre</label>
-                        <input
-                          required
-                          type="text"
-                          value={cashForm.firstName}
-                          onChange={updateCash('firstName')}
-                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Apellido</label>
-                        <input
-                          required
-                          type="text"
-                          value={cashForm.lastName}
-                          onChange={updateCash('lastName')}
-                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Dirección</label>
-                      <input
-                        required
-                        type="text"
-                        placeholder="Calle y número"
-                        value={cashForm.address}
-                        onChange={updateCash('address')}
-                        className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Teléfono</label>
-                      <input
-                        required
-                        type="tel"
-                        value={cashForm.phone}
-                        onChange={updateCash('phone')}
-                        className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                      />
-                    </div>
-                    <div className="rounded-xl px-4 py-3" style={{ backgroundColor: 'rgba(52,84,87,0.06)' }}>
-                      <p className="text-[13px] font-semibold" style={{ color: '#345457' }}>Pagás en efectivo o por transferencia.</p>
-                      <p className="text-[12px] text-gray-500 mt-1">
-                        Te vamos a contactar por WhatsApp para coordinar la entrega. Si te queda más cómodo, te pasamos el alias del negocio para que hagas una transferencia.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                <>
-                <div className="flex gap-2 mb-6">
-                  <button
-                    type="button"
-                    onClick={() => setDeliveryMethod('shipping')}
-                    className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors duration-300 ${
-                      deliveryMethod === 'shipping'
-                        ? 'bg-[#345457] text-white border-[#345457]'
-                        : 'bg-white text-gray-500 border-gray-200 hover:border-[#345457]/30 hover:text-[#345457]'
-                    }`}
-                  >
-                    📦 Envío a domicilio
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeliveryMethod('pickup')}
-                    className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors duration-300 ${
-                      deliveryMethod === 'pickup'
-                        ? 'bg-[#345457] text-white border-[#345457]'
-                        : 'bg-white text-gray-500 border-gray-200 hover:border-[#345457]/30 hover:text-[#345457]'
-                    }`}
-                  >
-                    🏬 Retiro en persona
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Nombre completo</label>
-                    <input
-                      required
-                      type="text"
-                      value={form.name}
-                      onChange={update('name')}
-                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Email</label>
-                    <input
-                      required
-                      type="email"
-                      value={form.email}
-                      onChange={update('email')}
-                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                    />
-                    <p className="text-[11px] text-gray-400 mt-1">A esta dirección te enviamos la confirmación de tu compra.</p>
-                  </div>
-                  <div>
-                    <label className="block text-[12px] font-medium text-gray-500 mb-1.5">
-                      Teléfono{deliveryMethod === 'pickup' ? '' : ' (opcional)'}
-                    </label>
-                    <input
-                      required={deliveryMethod === 'pickup'}
-                      type="tel"
-                      value={form.phone}
-                      onChange={update('phone')}
-                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                    />
-                  </div>
-
-                  {deliveryMethod === 'pickup' ? (
-                    <div className="rounded-xl px-4 py-3" style={{ backgroundColor: 'rgba(52,84,87,0.06)' }}>
-                      <p className="text-[13px] font-semibold" style={{ color: '#345457' }}>Retirás tu pedido en el local.</p>
-                      <p className="text-[12px] text-gray-500 mt-1">
-                        Te contactamos por email o WhatsApp para coordinar día y horario apenas confirmemos tu pago.
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      <div>
-                        <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Dirección de envío</label>
-                        <input
-                          required
-                          type="text"
-                          placeholder="Calle y número"
-                          value={form.address}
-                          onChange={update('address')}
-                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Barrio / Ciudad</label>
-                        <input
-                          required
-                          type="text"
-                          placeholder="Ej: Palermo, CABA"
-                          value={form.city}
-                          onChange={update('city')}
-                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Provincia</label>
-                          <select
-                            required
-                            value={form.province}
-                            onChange={update('province')}
-                            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                          >
-                            <option value="" disabled>Elegir…</option>
-                            {PROVINCES.map(p => (
-                              <option key={p} value={p}>{p}</option>
-                            ))}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Código postal</label>
-                          <input
-                            required
-                            type="text"
-                            value={form.postalCode}
-                            onChange={update('postalCode')}
-                            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-[12px] font-medium text-gray-500 mb-1.5">Referencia (piso, depto, entre calles, etc.)</label>
-                        <textarea
-                          required
-                          rows={2}
-                          value={form.reference}
-                          onChange={update('reference')}
-                          placeholder="Ej: Depto 4B, timbre 2, entre San Martín y Belgrano"
-                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
-                        />
-                      </div>
-                    </>
-                  )}
-                </div>
-                </>
-                )}
-              </div>
+              </section>
             </div>
 
             {/* Resumen */}
-            <div className="rounded-2xl bg-white p-5 sm:p-6" style={{ boxShadow: '0 4px 20px rgba(52,84,87,0.06)' }}>
-              <h2 className="text-base font-bold mb-4" style={{ color: '#345457' }}>Tu pedido</h2>
+            <div className="marli-checkout-panel marli-checkout-summary">
+              <h2 className="marli-checkout-section-title">Tu pedido</h2>
               <div className="space-y-3 mb-4">
                 {items.map(item => (
-                  <div key={item.bookId} className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600 line-clamp-1 pr-2">{item.title} <span className="text-gray-400">x{item.quantity}</span></span>
+                  <div key={item.bookId} className="marli-checkout-summary-item">
+                    <div className="marli-summary-cover">{item.cover_url && <img src={item.cover_url} alt="" loading="lazy" />}</div>
+                    <span className="text-[#28494b] flex-1 min-w-0 text-sm line-clamp-2 pr-2">{item.title} <span className="text-gray-400">x{item.quantity}</span></span>
                     <span className="font-semibold shrink-0" style={{ color: '#345457' }}>{formatPrice(item.price * item.quantity)}</span>
                   </div>
                 ))}
@@ -642,11 +626,11 @@ export default function CheckoutPage() {
                     <div className="flex gap-2">
                       <input
                         type="text"
-                        placeholder="Código de descuento"
+                        placeholder="Código de descuento" aria-label="Código de descuento"
                         value={couponInput}
                         onChange={e => setCouponInput(e.target.value)}
                         onKeyDown={e => e.key === 'Enter' && applyCoupon()}
-                        className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
+                        className="min-w-0 flex-1 rounded-xl border border-gray-200 px-3 py-2 text-sm outline-none transition-all duration-300 focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)]"
                       />
                       <button
                         onClick={applyCoupon}
@@ -661,24 +645,23 @@ export default function CheckoutPage() {
                 )}
               </div>
 
-              <div className="space-y-2 pt-4 border-t border-gray-100">
+              <div className="marli-checkout-totals">
+
+                <div className="marli-summary-line"><span>Subtotal</span><span>{formatPrice(totalPrice)}</span></div>
                 {discountAmount > 0 && (
                   <>
-                    <div className="flex items-center justify-between text-sm text-gray-500">
-                      <span>Subtotal</span>
-                      <span>{formatPrice(totalPrice)}</span>
-                    </div>
+
                     <div className="flex items-center justify-between text-sm" style={{ color: '#9C7A3F' }}>
                       <span>Descuento</span>
                       <span>−{formatPrice(discountAmount)}</span>
                     </div>
                   </>
                 )}
-                <div className="flex items-center justify-between text-sm text-gray-500">
+                <div className="marli-summary-line">
                   <span>Envío</span>
-                  <span>{shippingCost > 0 ? formatPrice(shippingCost) : 'Gratis'}</span>
+                  <span>{activeTab === 'cash' ? 'A coordinar' : shippingCost > 0 ? formatPrice(shippingCost) : 'Gratis'}</span>
                 </div>
-                <div className="flex items-center justify-between text-base font-bold pt-2" style={{ color: '#1E3134' }}>
+                <div className="marli-summary-total">
                   <span>Total</span>
                   <span>{formatPrice(finalTotal)}</span>
                 </div>

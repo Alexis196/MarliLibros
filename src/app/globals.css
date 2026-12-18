@@ -1456,3 +1456,474 @@ a:hover .admin-metric { border-color: #a6bab1; box-shadow: 0 5px 16px #28494b12;
   .marli-favorites-art img { max-width: 200px; }
   .marli-favorites-copy p { margin-inline: auto; }
 }
+
+/* Marli purchase journey */
+.marli-transaction {
+  flex: 1;
+  min-height: 70vh;
+}
+.marli-transaction-container {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 34px 24px 58px;
+}
+.marli-transaction-heading {
+  margin-bottom: 28px;
+}
+.marli-transaction-heading h1 {
+  color: #28494b;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+.marli-transaction-heading h1::after {
+  content: "";
+  display: block;
+  width: 62px;
+  height: 2px;
+  margin-top: 15px;
+  background: #c5a46d;
+}
+.marli-transaction-heading p {
+  margin-top: 12px;
+  font-size: .95rem;
+  color: #647570;
+}
+.marli-transaction-header {
+  background: #faf7f2;
+  border-bottom: 1px solid #d8c7a6;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+.marli-transaction-header-inner {
+  max-width: 1160px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 15px 24px;
+}
+.marli-transaction-logo { width: 174px; height: auto; }
+.marli-transaction-back {
+  color: #526961;
+  font-size: .85rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.marli-transaction-back:hover { color: #28494b; text-decoration: underline; }
+.marli-purchase-steps { display: flex; align-items: center; gap: 15px; }
+.marli-purchase-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #657570;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.marli-step-number {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #d8e0d7;
+  border-radius: 50%;
+  background: #f0eee7;
+  color: #647570;
+  font-size: 11px;
+  font-weight: 650;
+}
+.marli-purchase-step[data-current] { color: #28494b; font-weight: 650; }
+.marli-purchase-step[data-current] .marli-step-number { background: #28494b; color: white; border-color: #28494b; }
+.marli-purchase-step[data-done] .marli-step-number { background: #e3ebe2; color: #28494b; border-color: #b3c8b9; }
+.marli-purchase-step:not(:last-child)::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 1px;
+  margin-left: 5px;
+  background: #ded6c7;
+}
+.marli-transaction-footer { background: #203e40; color: #e5ede7; font-family: var(--font-geist-sans), Arial, sans-serif; }
+.marli-transaction-footer-inner {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 23px 24px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px;
+  font-size: 12px;
+}
+.marli-transaction-footer-inner a { text-decoration: underline; text-underline-offset: 3px; }
+.marli-checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.marli-checkout-sections { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.marli-checkout-panel {
+  min-width: 0;
+  border: 1px solid #e4d9ca;
+  border-radius: 16px;
+  background: #fffdf9;
+  padding: clamp(18px, 2.5vw, 28px);
+}
+.marli-checkout-panel h2, .marli-checkout-section-title {
+  font-family: var(--font-playfair), Georgia, serif;
+  color: #28494b;
+  font-size: 1.4rem;
+  font-weight: 650;
+  line-height: 1.25;
+  margin-bottom: 18px;
+}
+.marli-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.marli-panel-heading h2 { margin-bottom: 0; }
+.marli-panel-heading span { color: #647570; font-size: 12px; }
+.marli-checkout-summary {
+  position: sticky;
+  top: 20px;
+  background: #f5eee4;
+}
+.marli-checkout-summary .marli-checkout-section-title { margin-bottom: 20px; }
+.marli-summary-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: .89rem;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  color: #526961;
+}
+.marli-summary-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #e0d5c6;
+  padding-top: 16px;
+  margin: 12px 0 18px;
+  font-weight: 650;
+  font-size: 1.03rem;
+  color: #28494b;
+}
+.marli-summary-total > :last-child {
+  font-size: 1.28rem;
+  font-weight: 750;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.marli-checkout-primary, .marli-checkout-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 11px 15px;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  transition: background .18s, border-color .18s;
+}
+.marli-checkout-primary {
+  background: #28494b;
+  color: #fffdf8;
+  border: 1px solid #28494b;
+}
+.marli-checkout-primary:hover { background: #3c6364; border-color: #3c6364; }
+.marli-checkout-primary[aria-disabled="true"], .marli-checkout-primary:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.marli-checkout-secondary { color: #28494b; background: transparent; border: 1px solid #b7c7bb; }
+.marli-checkout-secondary:hover { background: #e7ede4; }
+.marli-checkout-note { font-size: 12px; line-height: 1.5; color: #647570; margin-top: 10px; }
+.marli-stock-warning { color: #a54b49; font-size: 12px; font-weight: 600; line-height: 1.45; }
+.marli-cart-backdrop { background: #172e2f66; backdrop-filter: blur(2px); }
+.marli-cart-drawer {
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  background: #faf7f2;
+  box-shadow: -12px 0 42px #172e2f30;
+  color: #28494b;
+  overflow: hidden;
+}
+.marli-cart-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 23px 24px;
+  background: #fffdf9;
+  border-bottom: 1px solid #e4d9ca;
+}
+.marli-cart-drawer-header h2 {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.marli-cart-drawer-header p { font-size: 12px; color: #647570; margin-top: 6px; }
+.marli-cart-close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #d8e0d7;
+  border-radius: 50%;
+  color: #28494b;
+  font-size: 25px;
+  line-height: 1;
+}
+.marli-cart-close:hover { background: #e7ede4; }
+.marli-cart-drawer-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 8px 22px;
+}
+.marli-cart-drawer-footer {
+  padding: 16px 24px max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f5eee4;
+  border-top: 1px solid #e4d9ca;
+}
+.marli-cart-drawer-footer .marli-summary-total { margin: 0; padding-top: 0; border-top: 0; }
+.marli-cart-drawer-footer .marli-checkout-note { margin-top: 0; }
+.marli-cart-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e8e0d5;
+}
+.marli-cart-item:last-of-type { border-bottom: 0; }
+.marli-cart-cover {
+  display: grid;
+  place-items: center;
+  height: 94px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #eae5d8;
+}
+.marli-cart-cover img { width: 100%; height: 100%; object-fit: contain; }
+.marli-cart-item-info { min-width: 0; }
+.marli-cart-item-title {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  font-weight: 650;
+  color: #28494b;
+  overflow-wrap: anywhere;
+}
+.marli-cart-item-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.marli-cart-item-author, .marli-cart-unit-price { color: #647570; font-size: 12px; margin-top: 3px; }
+.marli-cart-item-info .marli-stock-warning { margin-top: 5px; }
+.marli-cart-item-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.marli-quantity-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ded6c9;
+  border-radius: 8px;
+  background: #fffdf9;
+  overflow: hidden;
+}
+.marli-quantity-control button {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  font-size: 16px;
+  color: #28494b;
+}
+.marli-quantity-control button:not(:disabled):hover { background: #e7ede4; }
+.marli-quantity-control button:disabled { opacity: .35; cursor: not-allowed; }
+.marli-quantity-control span { min-width: 25px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.marli-cart-line-total { color: #28494b; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.marli-cart-remove {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  color: #647570;
+}
+.marli-cart-remove:hover { color: #a54b49; background: #f5e4e0; }
+.marli-cart-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  gap: 16px;
+  min-height: 300px;
+  overflow-y: auto;
+}
+.marli-cart-empty-art { width: min(100%, 200px); height: auto; mix-blend-mode: multiply; }
+.marli-cart-empty h2 {
+  margin: 0;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 650;
+  color: #28494b;
+}
+.marli-cart-empty p { color: #647570; font-size: 14px; line-height: 1.6; max-width: 340px; }
+.marli-payment-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.marli-payment-option {
+  min-width: 0;
+  min-height: 116px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e4d9ca;
+  border-radius: 11px;
+  text-align: left;
+  background: #faf7f2;
+  color: #28494b;
+}
+.marli-payment-option[aria-pressed="true"] { background: #e9efe6; border: 2px solid #638478; padding: 11px; }
+.marli-payment-option:not(:disabled):hover { background: #e9efe6; }
+.marli-option-symbol { color: #648578; }
+.marli-payment-option strong { display: block; font-size: 13px; font-weight: 650; line-height: 1.35; }
+.marli-payment-option small { display: block; font-size: 11px; color: #647570; line-height: 1.4; margin-top: 3px; }
+.marli-delivery-panel :is(input, textarea, select) { background: #faf7f2; border-color: #ded6c9; border-radius: 9px; }
+.marli-delivery-panel label { color: #526961; font-size: 13px; }
+.marli-checkout-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e4d9ca;
+}
+.marli-summary-cover { width: 34px; height: 48px; flex-shrink: 0; overflow: hidden; border-radius: 5px; background: #e8e0d5; }
+.marli-summary-cover img { width: 100%; height: 100%; object-fit: contain; }
+.marli-checkout-totals { padding-top: 10px; }
+.marli-result-page { display: grid; place-items: center; padding: 38px 16px; }
+.marli-checkout-result {
+  max-width: 650px;
+  width: 100%;
+  border: 1px solid #e4d9ca;
+  border-radius: 20px;
+  padding: clamp(26px, 5vw, 60px);
+  background: #fffdf9;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.marli-checkout-result-icon {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  background: #e2ebe1;
+  color: #28494b;
+  border: 1px solid #bdcdbb;
+  border-radius: 50%;
+}
+.marli-checkout-result[data-status="pending"] .marli-checkout-result-icon { background: #f7eddb; color: #906a32; border-color: #e4d0a8; }
+.marli-checkout-result[data-status="failure"] .marli-checkout-result-icon { background: #f5e4e0; color: #a54b49; border-color: #e0bbb5; }
+.marli-checkout-result h1 {
+  font-family: var(--font-playfair), Georgia, serif;
+  color: #28494b;
+  font-size: clamp(1.85rem, 4vw, 2.6rem);
+  font-weight: 650;
+  line-height: 1.18;
+}
+.marli-result-copy { color: #647570; font-size: .95rem; line-height: 1.7; width: 100%; }
+.marli-result-copy p + p { margin-top: 8px; }
+.marli-result-order {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 17px;
+  background: #f5eee4;
+  border-radius: 10px;
+  color: #28494b;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .marli-checkout-grid { grid-template-columns: 1fr; gap: 16px; }
+  .marli-checkout-summary { position: static; }
+  .marli-checkout-sections { display: contents; }
+  .marli-payment-panel { order: 4; }
+  .marli-checkout-grid:has(.marli-checkout-sections) .marli-checkout-summary { order: 3; }
+  .marli-transaction-header-inner { flex-wrap: wrap; }
+  .marli-purchase-steps { order: 3; width: 100%; justify-content: center; padding-block: 5px; }
+}
+@media (max-width: 479px) {
+  .marli-transaction-container { padding: 25px 14px 38px; }
+  .marli-transaction-header-inner { padding: 12px 14px; gap: 10px; }
+  .marli-transaction-logo { width: 130px; }
+  .marli-transaction-back { font-size: 11px; }
+  .marli-purchase-steps { gap: 8px; }
+  .marli-purchase-step { gap: 4px; font-size: 10px; }
+  .marli-purchase-step:not(:last-child)::after { width: 8px; margin-left: 0; }
+  .marli-step-number { width: 20px; height: 20px; font-size: 10px; }
+  .marli-checkout-panel { padding: 16px; }
+  .marli-payment-options { grid-template-columns: 1fr; }
+  .marli-payment-option { min-height: 64px; flex-direction: row; align-items: center; }
+  .marli-cart-item { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 9px; }
+  .marli-cart-cover { height: 78px; }
+  .marli-cart-drawer-header, .marli-cart-drawer-footer { padding-inline: 16px; }
+  .marli-cart-drawer-list { padding-inline: 16px; }
+  .marli-cart-line-total { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marli-cart-drawer, .marli-cart-backdrop { transition-duration: 0ms !important; }
+}
+
+.marli-cart-loading {
+  display: grid;
+  min-height: 280px;
+  place-items: center;
+  color: #647570;
+  font-size: 14px;
+}
+
+.marli-transaction-logo {
+  aspect-ratio: 460 / 125;
+  background: #28494b;
+  mask: url(/logo.png) left center / contain no-repeat;
+}
+.marli-payment-mark {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 29px;
+  border-radius: 5px;
+  background: #009ee3;
+}
+.marli-favorites-art img, .marli-cart-empty-art {
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, transparent, black 7%, black 93%, transparent);
+  mask-composite: intersect;
+}

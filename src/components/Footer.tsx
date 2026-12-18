@@ -10,8 +10,8 @@ const SOCIAL_LINKS = {
 // El logo de Mercado Pago es blanco (sin fondo propio), a diferencia de Visa/Mastercard
 // que ya traen sus colores — por eso necesita un chip de color en vez del claro.
 const PAYMENT_METHODS = [
-  { name: 'Visa', src: '/visa.svg', width: 34, height: 34, bg: '#FCFBF8' },
-  { name: 'Mastercard', src: '/mastercard.svg', width: 54, height: 38, bg: '#FCFBF8' },
+  { name: 'Visa', src: '/visa.svg', width: 28, height: 28, bg: '#FCFBF8' },
+  { name: 'Mastercard', src: '/mastercard.svg', width: 40, height: 28, bg: '#FCFBF8' },
   { name: 'Mercado Pago', src: '/MP_RGB_HANDSHAKE_pluma_horizontal.svg', width: 112, height: 45, bg: '#009EE3' },
 ];
 
@@ -87,7 +87,7 @@ export function Footer() {
             <h4 className="font-bold text-[13px] mb-3">Medios de pago</h4>
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {PAYMENT_METHODS.map(({ name, src, width, height, bg }) => (
-                <span key={name} aria-label={name} title={name} className="marli-payment-logo" style={{ backgroundColor: bg, width: name === 'Mercado Pago' ? 116 : 56 }}>
+                <span key={name} aria-label={name} title={name} className="inline-flex items-center justify-center rounded-md shrink-0" style={{ backgroundColor: bg, width: name === 'Mercado Pago' ? 116 : 56, height: 44, borderRadius: 6, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Image src={src} alt={name} width={width} height={height} style={{ objectFit: 'contain', width, height }} />
                 </span>
               ))}

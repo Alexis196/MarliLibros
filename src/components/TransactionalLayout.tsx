@@ -1,33 +1,33 @@
-'use client';
-
 import Link from 'next/link';
 
-export function TransactionalHeader() {
+type PurchaseStep = 'cart' | 'payment' | 'confirmation';
+
+export function TransactionalHeader({ step }: { step?: PurchaseStep }) {
   return (
-    <header className="bg-[#FCFBF8] border-b border-gray-100 sticky top-0 z-50">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-        <Link href="/" className="shrink-0">
-          <div
-            role="img"
-            aria-label="Marli Libros"
-            style={{
-              height: '48px',
-              aspectRatio: '460 / 125',
-              backgroundColor: '#345457',
-              WebkitMaskImage: 'url(/logo.png)',
-              maskImage: 'url(/logo.png)',
-              WebkitMaskSize: 'contain',
-              maskSize: 'contain',
-              WebkitMaskRepeat: 'no-repeat',
-              maskRepeat: 'no-repeat',
-              WebkitMaskPosition: 'left center',
-              maskPosition: 'left center',
-            }}
-          />
+    <header className="marli-transaction-header">
+      <div className="marli-transaction-header-inner">
+        <Link href="/" aria-label="Marli Libros, inicio" className="shrink-0">
+          <div role="img" aria-label="Marli Libros" className="marli-transaction-logo" />
         </Link>
-        <Link href="/catalogo" className="text-sm font-medium text-gray-500 hover:text-[#345457] transition-colors duration-300 whitespace-nowrap">
-          ← Seguir comprando
-        </Link>
+        {step && (
+          <nav className="marli-purchase-steps" aria-label="Progreso de compra">
+            {([
+              { key: 'cart', label: 'Carrito' },
+              { key: 'payment', label: 'Datos y pago' },
+              { key: 'confirmation', label: 'Confirmación' },
+            ] as const).map((item, index) => {
+              const active = step === item.key;
+              const passed = step === 'confirmation' && item.key !== 'confirmation' || step === 'payment' && item.key === 'cart';
+              return (
+                <span key={item.key} className="marli-purchase-step" data-current={active || undefined} data-done={passed || undefined} aria-current={active ? 'step' : undefined}>
+                  <span className="marli-step-number">{passed ? '✓' : index + 1}</span>
+                  {item.key === 'cart' && step === 'payment' ? <Link href="/carrito">{item.label}</Link> : <span>{item.label}</span>}
+                </span>
+              );
+            })}
+          </nav>
+        )}
+        <Link href="/catalogo" className="marli-transaction-back">← Seguir comprando</Link>
       </div>
     </header>
   );
@@ -35,8 +35,11 @@ export function TransactionalHeader() {
 
 export function TransactionalFooter() {
   return (
-    <footer style={{ backgroundColor: '#1E3134' }} className="text-white py-6 mt-auto">
-      <p className="text-center text-[12px] text-white/35">© 2026 Marli Libros. Todos los derechos reservados.</p>
+    <footer className="marli-transaction-footer mt-auto">
+      <div className="marli-transaction-footer-inner">
+        <p>© 2026 Marli Libros. Todos los derechos reservados.</p>
+        <Link href="/contacto">Contacto</Link>
+      </div>
     </footer>
   );
 }

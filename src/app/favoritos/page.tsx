@@ -61,14 +61,14 @@ export default function FavoritosPage() {
               ))}
             </div>
           ) : books.length === 0 ? (
-            <section className="marli-favorites-empty">
-              <div className="marli-favorites-art">
+            <section className="marli-favorites-empty grid grid-cols-1 md:grid-cols-2 items-center gap-5 sm:gap-10 border border-[#e4d9ca] rounded-2xl bg-[#f5eee4] p-6 sm:p-10 max-w-5xl mx-auto">
+              <div className="marli-favorites-art flex justify-center">
                 <Image src="/categories/romance.webp" alt="" width={360} height={360} sizes="(min-width: 768px) 290px, 200px" />
               </div>
-              <div className="marli-favorites-copy">
-                <h2>Guardá las historias<br /><em>que te enamoran.</em></h2>
+              <div className="marli-favorites-copy text-center md:text-left">
+                <h2 className="text-3xl sm:text-4xl font-semibold" style={{ fontFamily: 'var(--font-playfair)' }}>Guardá las historias<br /><em>que te enamoran.</em></h2>
                 <p>Todavía no tenés favoritos. Tocá el corazón en cualquier libro para guardarlo acá.</p>
-                <Link href="/catalogo" className="marli-favorites-action">
+                <Link href="/catalogo" className="marli-favorites-action inline-flex items-center gap-4 rounded-xl bg-[#28494b] text-white py-3 px-5 mt-5">
                   Explorar catálogo <span aria-hidden="true">→</span>
                 </Link>
               </div>

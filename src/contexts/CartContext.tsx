@@ -28,6 +28,7 @@ export type LiveStock = Record<string, number | null>;
 
 type CartContextValue = {
   items: CartItem[];
+  hydrated: boolean;
   addItem: (book: AddableBook) => void;
   removeItem: (bookId: string) => void;
   updateQuantity: (bookId: string, quantity: number) => void;
@@ -129,6 +130,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider
       value={{
         items,
+        hydrated,
         addItem,
         removeItem,
         updateQuantity,
