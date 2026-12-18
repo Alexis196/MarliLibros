@@ -206,7 +206,7 @@ function IconGraduationCap() {
 
 function IconTruck() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3" />
       <rect width="7" height="7" x="14" y="10" rx="1" />
       <path d="M5 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0" />
@@ -217,17 +217,17 @@ function IconTruck() {
 
 function IconLock() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
       <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-      <circle cx="12" cy="16" r="1" fill="white" />
+      <circle cx="12" cy="16" r="1" fill="currentColor" />
     </svg>
   );
 }
 
 function IconBox() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
       <path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" />
     </svg>
@@ -236,7 +236,7 @@ function IconBox() {
 
 function IconChat() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
     </svg>
   );
@@ -600,32 +600,21 @@ function AllBooks({ books, loading }: { books: Book[]; loading: boolean }) {
 
 function Benefits() {
   return (
-    <section className="py-10 sm:py-12" style={{ backgroundColor: '#345457' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          {BENEFITS.map((b, i) => {
-            const Icon = b.Icon;
-            return (
-              <div
-                key={i}
-                className={`flex items-center gap-4 text-white ${i > 0 ? 'sm:border-t-0 lg:border-l lg:border-white/10 lg:pl-6' : ''}`}
-              >
-                <div className="shrink-0 opacity-90">
-                  <Icon />
-                </div>
-                <div>
-                  <p className="font-semibold text-[13px]">{b.title}</p>
-                  <p className="text-[12px]" style={{ color: '#D7E1DE' }}>{b.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+    <section className="marli-benefits" aria-label="Beneficios de comprar en Marli Libros">
+      <div className="marli-benefits-grid max-w-7xl mx-auto px-4 sm:px-6">
+        {BENEFITS.map(({ Icon, title, desc }) => (
+          <div key={title} className="marli-benefit">
+            <span className="marli-benefit-icon" aria-hidden="true"><Icon /></span>
+            <div>
+              <p className="marli-benefit-title">{title}</p>
+              <p className="marli-benefit-description">{desc}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
-
 // ─── Featured Authors ─────────────────────────────────────────────────────────
 
 function FeaturedAuthors({ authors, loading }: { authors: Author[]; loading: boolean }) {
@@ -732,15 +721,6 @@ function IconUsersOutline() {
     </svg>
   );
 }
-function IconCompassOutline() {
-  return (
-    <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z" />
-    </svg>
-  );
-}
-
 const ABOUT_PILLARS = [
   { Icon: IconHeartOutline, label: 'Pasión\npor los libros' },
   { Icon: IconBookOpenOutline, label: 'Lecturas que\ntransforman' },
@@ -748,123 +728,56 @@ const ABOUT_PILLARS = [
 ];
 
 function AboutMarli() {
-  const ref = useRef<HTMLElement>(null);
-  useFadeUp(ref);
-
   return (
-    <section
-      ref={ref}
-      className="py-16 sm:py-24"
-      style={{
-        opacity: 0,
-        transform: 'translateY(24px)',
-        transition: 'opacity 0.6s ease, transform 0.6s ease',
-        background: '#EFE7DB',
-      }}
-    >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-start">
-
-          {/* ── Columna izquierda: foto + pilares ── */}
-          <div className="flex flex-col gap-8">
-            <div className="flex justify-center" style={{ backgroundColor: '#EFE7DB' }}>
-              <Image
-                src="/marli-sin-fondo.png"
-                alt="Marli"
-                width={460}
-                height={460}
-                className="w-full object-contain"
-                style={{ height: 'auto' }}
-              />
-            </div>
-
-            {/* 3 pillar cards */}
-            <div className="grid grid-cols-3 gap-3">
-              {ABOUT_PILLARS.map(({ Icon, label }) => (
-                <div
-                  key={label}
-                  className="bg-[#FCFBF8] rounded-2xl py-4 px-2 flex flex-col items-center text-center gap-2 shadow-sm"
-                >
-                  <span style={{ color: '#C8A86B' }}><Icon /></span>
-                  <span className="text-[11px] text-gray-500 leading-tight whitespace-pre-line">{label}</span>
-                </div>
-              ))}
-            </div>
+    <section className="marli-about" aria-labelledby="marli-about-title">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="marli-about-panel">
+          <div className="marli-about-portrait">
+            <Image
+              src="/marli-sin-fondo.png"
+              alt="Marli sosteniendo sus libros"
+              width={668}
+              height={626}
+              sizes="(min-width: 1024px) 520px, (min-width: 768px) 45vw, 90vw"
+              className="marli-about-photo"
+            />
           </div>
 
-          {/* ── Columna derecha: texto ── */}
-          <div className="relative">
-            {/* Sparkles decorativos */}
-            <svg width="18" height="18" viewBox="0 0 16 16" fill="#C8A86B" className="absolute -top-2 right-10 opacity-70">
-              <path d="M8 0L9.2 6.8L16 8L9.2 9.2L8 16L6.8 9.2L0 8L6.8 6.8Z" />
-            </svg>
-            <svg width="11" height="11" viewBox="0 0 16 16" fill="#C8A86B" className="absolute top-6 right-2 opacity-50">
-              <path d="M8 0L9.2 6.8L16 8L9.2 9.2L8 16L6.8 9.2L0 8L6.8 6.8Z" />
-            </svg>
+          <div className="marli-about-story">
+            <p className="marli-about-eyebrow">Sobre Marli</p>
+            <h2 id="marli-about-title">Más que libros,<br /><em>un camino compartido</em></h2>
 
-            {/* Badge */}
-            <span
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-widest px-4 py-1.5 rounded-full border uppercase mb-5"
-              style={{ color: '#C8A86B', borderColor: '#C8A86B' }}
-            >
-              ✦ Sobre Marli
-            </span>
-
-            {/* Título */}
-            <h2
-              className="text-3xl sm:text-4xl font-bold leading-tight mb-3"
-              style={{ color: '#1E3134', fontFamily: 'var(--font-playfair)' }}
-            >
-              Más que libros,<br />un camino compartido
-            </h2>
-            {/* Línea dorada bajo el título */}
-            <div
-              style={{
-                width: '110px', height: '3px', borderRadius: '2px',
-                background: 'linear-gradient(to right, #C8A86B, rgba(200,168,107,0.1))',
-                marginBottom: '28px',
-              }}
-            />
-
-            <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
+            <p className="marli-about-intro">
               Marlilibros es el reflejo de mi viaje personal. A lo largo de los años, descubrí en la lectura una forma de transformar mi vida y, hoy, mi mayor deseo es compartir ese legado contigo.
             </p>
-            <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
+            <p>
               Entiendo la selección de cada libro como un acto de cuidado: elijo títulos que invitan a mirar hacia adentro y que actúan como faros en momentos de búsqueda. Marlilibros es mi manera de sembrar luz y construir una comunidad donde cada lectura sea una oportunidad de crecimiento.
             </p>
-            <p className="text-gray-600 text-[15px] leading-relaxed mb-4">
+            <p>
               Te invito a recorrer este espacio como lo que es: un lugar donde las palabras se convierten en herramientas para sanar y evolucionar.
             </p>
 
-            {/* CTA box */}
-            <Link
-              href="/catalogo"
-              className="flex items-center gap-4 bg-[#FCFBF8] rounded-2xl px-5 py-4 shadow-sm hover:shadow-md transition-shadow group"
-            >
-              <div
-                className="flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center border-2"
-                style={{ borderColor: '#1E3134', color: '#1E3134' }}
-              >
-                <IconCompassOutline />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-semibold text-[14px]" style={{ color: '#1E3134' }}>
-                  ¿Qué libro te está buscando hoy?
-                </p>
-                <p className="text-[12px] text-gray-400">Quizás ya esté aquí, esperándote.</p>
-              </div>
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ color: '#C8A86B', flexShrink: 0 }}>
-                <path stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M4.167 10h11.666M10 4.167 15.833 10 10 15.833" />
+            <Link href="/catalogo" className="marli-about-cta">
+              <span>¿Qué libro te está buscando hoy?</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 12h15M13 6l6 6-6 6" />
               </svg>
             </Link>
           </div>
+        </div>
 
+        <div className="marli-about-pillars">
+          {ABOUT_PILLARS.map(({ Icon, label }) => (
+            <div key={label} className="marli-about-pillar">
+              <span aria-hidden="true"><Icon /></span>
+              <p>{label.replace('\n', ' ')}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
   );
 }
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function Home() {

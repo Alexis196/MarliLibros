@@ -471,3 +471,175 @@ button:not(:disabled) {
   .marli-book-card, .marli-category-card { transition: none; }
   .marli-book-card:hover, .marli-category-card:hover { transform: none; }
 }
+
+/* The story and shopping benefits share the storefront's editorial palette. */
+.marli-benefits {
+  border-block: 1px solid #e4d9ca;
+  background: #f4eee5;
+}
+.marli-benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: 28px;
+}
+.marli-benefit {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-inline: 22px;
+}
+.marli-benefit:first-child { padding-left: 0; }
+.marli-benefit:last-child { padding-right: 0; }
+.marli-benefit + .marli-benefit { border-left: 1px solid #ded1bd; }
+.marli-benefit-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border: 1px solid #c5a46d;
+  border-radius: 50%;
+  color: #28494b;
+}
+.marli-benefit-title {
+  color: #28494b;
+  font-size: .88rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.marli-benefit-description {
+  margin-top: 4px;
+  color: #5b706b;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+.marli-about {
+  padding-block: clamp(42px, 5vw, 78px);
+  background: #faf7f2;
+}
+.marli-about-panel {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  overflow: hidden;
+  border: 1px solid #e4d9ca;
+  border-radius: 22px;
+  background: #28494b;
+}
+.marli-about-portrait {
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 2.8vw, 38px);
+  background: radial-gradient(ellipse at 50% 48%, #faf7f2 20%, #f0e6d6 100%);
+}
+.marli-about-photo {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  object-fit: contain;
+}
+.marli-about-story {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(30px, 4.3vw, 64px);
+  color: #f1ede4;
+}
+.marli-about-story .marli-about-eyebrow {
+  margin: 0 0 14px;
+  color: #e0c48e;
+  font-size: .72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+}
+.marli-about-story .marli-about-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 30px;
+  height: 1px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: #e0c48e;
+}
+.marli-about-story h2 {
+  margin: 0 0 22px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(2rem, 3.1vw, 3rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -.025em;
+  color: #faf7f2;
+}
+.marli-about-story h2 em {
+  color: #e8cf9e;
+  font-weight: 500;
+}
+.marli-about-story p {
+  margin-bottom: 14px;
+  font-size: .94rem;
+  line-height: 1.75;
+}
+.marli-about-story .marli-about-intro {
+  font-size: 1.02rem;
+  color: #fffaf0;
+}
+.marli-about-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 13px 18px;
+  border-radius: 8px;
+  border: 1px solid #e0c48e;
+  color: #28494b;
+  background: #e8cf9e;
+  font-size: .85rem;
+  font-weight: 650;
+  transition: background .2s, color .2s;
+}
+.marli-about-cta svg { flex-shrink: 0; }
+.marli-about-cta:hover, .marli-about-cta:focus-visible {
+  background: #faf7f2;
+}
+.marli-about-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 25px;
+  border-bottom: 1px solid #e4d9ca;
+}
+.marli-about-pillar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-inline: 12px;
+}
+.marli-about-pillar + .marli-about-pillar { border-left: 1px solid #e4d9ca; }
+.marli-about-pillar span { color: #a47b3b; flex-shrink: 0; }
+.marli-about-pillar p {
+  font-family: var(--font-playfair), Georgia, serif;
+  color: #28494b;
+  font-size: clamp(.9rem, 1.4vw, 1.1rem);
+  font-weight: 600;
+}
+@media (max-width: 1023px) {
+  .marli-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 0; }
+  .marli-benefit { padding-inline: 16px; }
+  .marli-benefit:nth-child(odd) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 767px) {
+  .marli-about-panel { grid-template-columns: 1fr; border-radius: 16px; }
+  .marli-about-portrait { padding: 16px; }
+  .marli-about-photo { max-width: 400px; }
+  .marli-about-story { padding: 26px 22px 30px; }
+  .marli-about-story h2 { font-size: clamp(1.85rem, 6vw, 2.5rem); }
+  .marli-about-pillar { flex-direction: column; text-align: center; gap: 7px; padding-inline: 6px; }
+  .marli-benefits-grid { padding-block: 20px; }
+  .marli-benefit { gap: 9px; padding-inline: 9px; }
+  .marli-benefit-icon { width: 36px; height: 36px; flex-basis: 36px; }
+  .marli-benefit-icon svg { width: 21px; height: 21px; }
+  .marli-benefit-title { font-size: .78rem; }
+  .marli-benefit-description { font-size: .7rem; }
+}
