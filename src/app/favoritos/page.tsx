@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useFavorites } from '@/contexts/FavoritesContext';
 import { useBooks } from '@/contexts/BooksContext';
@@ -21,52 +22,66 @@ export default function FavoritosPage() {
       return;
     }
     setLoading(true);
+    let active = true;
     getBooks(favoriteIds).then(fetched => {
+      if (!active) return;
       const byId = new Map(fetched.map(b => [b.id, b]));
       // Keep the order consistent with favoriteIds
       setBooks(favoriteIds.map(id => byId.get(id)).filter(Boolean) as Book[]);
       setLoading(false);
     });
+    return () => { active = false; };
   }, [favoriteIds, getBooks]);
 
   return (
     <>
       <Navbar />
-      <main style={{ background: '#F7F6F2', minHeight: '70vh' }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-          <div className="flex items-center gap-2 mb-6 text-sm">
-            <Link href="/" className="text-gray-400 hover:text-[#345457] transition-colors duration-300">Inicio</Link>
-            <span className="text-gray-300">/</span>
-            <span className="font-medium text-gray-500">Favoritos</span>
-          </div>
+      <main className="marli-store marli-favorites">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
+          <nav aria-label="Ruta de navegación" className="flex items-center gap-2 mb-5 text-sm">
+            <Link href="/" className="marli-text-link">Inicio</Link>
+            <span className="text-[#B0B9B2]" aria-hidden="true">/</span>
+            <span className="text-[#647570]" aria-current="page">Favoritos</span>
+          </nav>
 
-          <h1 className="text-2xl sm:text-3xl font-bold mb-8" style={{ color: '#1E3134', fontFamily: 'var(--font-playfair)' }}>
-            Tus favoritos
-          </h1>
+          <header className="marli-favorites-header">
+            <div>
+              <h1 className="marli-catalog-title">Tus favoritos</h1>
+              <p className="marli-favorites-description">Un rincón para las historias que querés volver a encontrar.</p>
+            </div>
+            {!loading && books.length > 0 && (
+              <span className="marli-result-count">{books.length} {books.length === 1 ? 'libro guardado' : 'libros guardados'}</span>
+            )}
+          </header>
 
           {loading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5" aria-label="Cargando favoritos" aria-busy="true">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="rounded-[18px] bg-white animate-pulse" style={{ paddingTop: '145%' }} />
+                <div key={i} className="marli-favorite-skeleton animate-pulse" />
               ))}
             </div>
           ) : books.length === 0 ? (
-            <div className="text-center py-24">
-              <p className="text-4xl mb-4">♡</p>
-              <p className="text-gray-500 text-lg font-medium mb-2">Todavía no tenés favoritos</p>
-              <p className="text-sm text-gray-400 mb-6">Tocá el corazón en cualquier libro para guardarlo acá.</p>
-              <Link
-                href="/catalogo"
-                className="inline-block px-5 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity"
-                style={{ backgroundColor: '#345457' }}
-              >
-                Ver catálogo
-              </Link>
-            </div>
+            <section className="marli-favorites-empty">
+              <div className="marli-favorites-art">
+                <Image src="/categories/romance.webp" alt="" width={360} height={360} sizes="(min-width: 768px) 290px, 200px" />
+              </div>
+              <div className="marli-favorites-copy">
+                <h2>Guardá las historias<br /><em>que te enamoran.</em></h2>
+                <p>Todavía no tenés favoritos. Tocá el corazón en cualquier libro para guardarlo acá.</p>
+                <Link href="/catalogo" className="marli-favorites-action">
+                  Explorar catálogo <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </section>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {books.map(book => <BookCard key={book.id} book={book} />)}
-            </div>
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+                {books.map(book => <BookCard key={book.id} book={book} />)}
+              </div>
+              <div className="mt-8">
+                <Link href="/catalogo" className="marli-text-link">Seguir explorando el catálogo →</Link>
+              </div>
+            </>
           )}
         </div>
       </main>

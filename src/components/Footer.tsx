@@ -10,9 +10,9 @@ const SOCIAL_LINKS = {
 // El logo de Mercado Pago es blanco (sin fondo propio), a diferencia de Visa/Mastercard
 // que ya traen sus colores — por eso necesita un chip de color en vez del claro.
 const PAYMENT_METHODS = [
-  { name: 'Visa', src: '/visa.svg', width: 28, height: 28, bg: '#FCFBF8' },
-  { name: 'Mastercard', src: '/mastercard.svg', width: 40, height: 28, bg: '#FCFBF8' },
-  { name: 'MercadoPago', src: '/MP_RGB_HANDSHAKE_pluma_horizontal.svg', width: 52, height: 21, bg: '#009EE3' },
+  { name: 'Visa', src: '/visa.svg', width: 34, height: 34, bg: '#FCFBF8' },
+  { name: 'Mastercard', src: '/mastercard.svg', width: 54, height: 38, bg: '#FCFBF8' },
+  { name: 'Mercado Pago', src: '/MP_RGB_HANDSHAKE_pluma_horizontal.svg', width: 112, height: 45, bg: '#009EE3' },
 ];
 
 const FOOTER_CATEGORIES_LIMIT = 6;
@@ -50,9 +50,9 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Escribinos por WhatsApp"
-                    className="flex items-center justify-center w-9 h-9 rounded-full border border-white/20 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-200"
+                    className="marli-social-link"
                   >
-                    <Image src="/whatsapp.svg" alt="WhatsApp" width={23} height={23} className="brightness-0 invert" />
+                    <Image src="/whatsapp.svg" alt="WhatsApp" width={38} height={38} />
                   </a>
                 )}
                 {SOCIAL_LINKS.instagram && (
@@ -61,9 +61,9 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Seguinos en Instagram"
-                    className="flex items-center justify-center w-9 h-9 rounded-full border border-white/20 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-200"
+                    className="marli-social-link"
                   >
-                    <Image src="/instagram.svg" alt="Instagram" width={23} height={23} className="brightness-0 invert" />
+                    <Image src="/instagram.svg" alt="Instagram" width={38} height={38} />
                   </a>
                 )}
               </div>
@@ -85,10 +85,10 @@ export function Footer() {
 
           <div>
             <h4 className="font-bold text-[13px] mb-3">Medios de pago</h4>
-            <div className="flex flex-wrap items-center gap-1.5 mb-2">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
               {PAYMENT_METHODS.map(({ name, src, width, height, bg }) => (
-                <span key={name} aria-label={name} title={name} className="flex items-center justify-center px-2.5 py-1.5 rounded" style={{ backgroundColor: bg }}>
-                  <Image src={src} alt={name} width={width} height={height} style={{ objectFit: 'contain', height: '18px', width: 'auto' }} />
+                <span key={name} aria-label={name} title={name} className="marli-payment-logo" style={{ backgroundColor: bg, width: name === 'Mercado Pago' ? 116 : 56 }}>
+                  <Image src={src} alt={name} width={width} height={height} style={{ objectFit: 'contain', width, height }} />
                 </span>
               ))}
             </div>
