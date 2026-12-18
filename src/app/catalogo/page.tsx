@@ -31,7 +31,7 @@ function FilterIcon() {
 function SkeletonCard() {
   return (
     <div className="bg-white overflow-hidden animate-pulse border border-black/5" style={{ borderRadius: '18px', boxShadow: '0 8px 24px rgba(52,84,87,0.06)' }}>
-      <div style={{ paddingTop: '145%', backgroundColor: '#E5ECE8' }} />
+      <div style={{ paddingTop: '125%', backgroundColor: '#E5ECE8' }} />
       <div className="p-3.5 space-y-2.5">
         <div className="h-3 rounded w-3/4" style={{ backgroundColor: '#E5ECE8' }} />
         <div className="h-3 rounded w-1/2" style={{ backgroundColor: '#EFEAE0' }} />
@@ -173,7 +173,7 @@ export default function CatalogoPage() {
   return (
     <>
       <Navbar />
-      <main style={{ background: 'linear-gradient(135deg, #E6EFEA 0%, #D8E5DD 35%, #E8DEC4 75%, #F0E4C9 100%)', minHeight: '100vh' }}>
+      <main className="marli-store marli-catalog min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
           {/* Breadcrumb */}
@@ -185,32 +185,33 @@ export default function CatalogoPage() {
 
           {/* Panel de filtros */}
           <div
-            className="rounded-2xl p-5 sm:p-6 mb-6 sm:mb-8"
-            style={{ backgroundColor: '#EDF3F1', boxShadow: '0 4px 20px rgba(52,84,87,0.07)' }}
+            className="marli-filter-panel mb-6 sm:mb-8"
+
           >
             {/* Título + contador */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <h1
-                className="text-2xl sm:text-[28px] font-bold"
+                className="marli-catalog-title"
                 style={{ color: '#345457', fontFamily: 'var(--font-playfair)' }}
               >
                 {pageTitle}
               </h1>
               <span
-                className="text-[12px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap"
-                style={{ backgroundColor: 'white', color: '#345457' }}
+                className="marli-result-count"
+
               >
                 {loading ? 'Cargando…' : `${totalCount} ${totalCount === 1 ? 'título encontrado' : 'títulos encontrados'}`}
               </span>
             </div>
 
+            <p className="text-sm sm:text-base text-[#647570] mb-5">Descubrí todos nuestros títulos y encontrá tu próxima gran lectura.</p>
             {/* Search bar + orden */}
             <div className="mb-4 flex flex-col sm:flex-row gap-3">
-              <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 transition-all duration-300 focus-within:border-[#345457] focus-within:shadow-[0_0_0_3px_rgba(52,84,87,0.08)] sm:max-w-sm flex-1">
+              <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 transition-all duration-300 focus-within:border-[#345457] focus-within:shadow-[0_0_0_3px_rgba(52,84,87,0.08)] flex-1">
                 <span className="text-gray-400"><SearchIcon /></span>
                 <input
                   type="text"
-                  placeholder="Buscar por título o autor..."
+                  placeholder="Buscar por título o autor..." aria-label="Buscar por título o autor"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   className="flex-1 py-2.5 text-sm outline-none bg-transparent text-gray-700 placeholder-gray-400"
@@ -220,7 +221,7 @@ export default function CatalogoPage() {
                 )}
               </div>
               <select
-                value={sortBy}
+                value={sortBy} aria-label="Ordenar libros"
                 onChange={e => { setLoading(true); setPage(0); setSortBy(e.target.value as typeof sortBy); }}
                 className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition-all duration-300 focus:border-[#345457] cursor-pointer sm:w-auto"
               >
@@ -281,11 +282,11 @@ export default function CatalogoPage() {
 
           {/* Panel de productos */}
           <div
-            className="rounded-2xl p-5 sm:p-7"
-            style={{ backgroundColor: '#F7F6F2', boxShadow: '0 4px 20px rgba(52,84,87,0.05)' }}
+            className="marli-product-grid"
+
           >
             {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
                 {Array.from({ length: 10 }).map((_, i) => <SkeletonCard key={i} />)}
               </div>
             ) : books.length === 0 ? (
@@ -303,7 +304,7 @@ export default function CatalogoPage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
                   {books.map(book => <BookCard key={book.id} book={book} />)}
                 </div>
                 {hasMore && (

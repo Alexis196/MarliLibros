@@ -62,21 +62,16 @@ export function BookCard({ book }: { book: Book }) {
   const favorited = isFavorite(book.id);
 
   return (
-    <div className="w-full bg-white rounded-[18px] overflow-hidden border border-black/5 shadow-[0_8px_24px_rgba(52,84,87,0.06)] hover:shadow-[0_14px_32px_rgba(52,84,87,0.13)] hover:-translate-y-1 transition-all duration-300 group">
-      <Link href={`/libro/${book.id}`} className="block">
-        <div className="relative w-full bg-gray-100" style={{ paddingTop: '145%' }}>
-          <button
-            onClick={e => { e.preventDefault(); toggleFavorite(book.id); }}
-            aria-label={favorited ? 'Quitar de favoritos' : 'Agregar a favoritos'}
-            className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform duration-200"
-          >
-            <HeartIcon filled={favorited} />
-          </button>
+    <div className="marli-book-card group">
+      <div className="relative">
+        <Link href={`/libro/${book.id}`} className="block">
+        <div className="marli-book-cover relative w-full" style={{ paddingTop: '125%' }}>
           {book.cover_url ? (
             <img
               src={book.cover_url}
               alt={book.title}
-              className={`absolute inset-0 w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300 ${outOfStock ? 'opacity-50' : ''}`}
+              loading="lazy"
+              className={`absolute inset-0 w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300 ${outOfStock ? 'opacity-50' : ''}`}
             />
           ) : (
             <div className="absolute inset-0" style={{ background: 'linear-gradient(145deg, #345457, #587F82)' }} />
@@ -101,23 +96,32 @@ export function BookCard({ book }: { book: Book }) {
           )}
         </div>
       </Link>
-      <div className="p-3.5">
+          <button
+            onClick={() => toggleFavorite(book.id)}
+            aria-pressed={favorited}
+            aria-label={favorited ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+            className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center cursor-pointer hover:scale-110 transition-transform duration-200"
+          >
+            <HeartIcon filled={favorited} />
+          </button>
+      </div>
+      <div className="marli-book-info">
         <Link
           href={`/libro/${book.id}`}
-          className="text-[12px] font-bold text-gray-800 leading-tight line-clamp-2 mb-1 hover:text-[#345457] transition-colors duration-300 block"
+          className="marli-book-title"
         >
           {book.title}
         </Link>
         <Link
           href={`/catalogo?autor=${encodeURIComponent(book.author_name)}`}
-          className="text-[11px] text-gray-400 mb-1.5 hover:text-[#345457] transition-colors duration-300 block"
+          className="text-sm text-[#647570] mb-1.5 hover:text-[#28494B] transition-colors block"
         >
           {book.author_name}
         </Link>
-        <p className="text-[9px] font-semibold uppercase tracking-wide mb-1" style={{ color: '#7A9C96' }}>{book.category}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wide mb-1" style={{ color: '#55776B' }}>{book.category}</p>
         {book.rating ? <RatingStars rating={book.rating} /> : null}
-        <div className="flex items-center justify-between mt-1.5">
-          <span className="text-sm font-bold" style={{ color: '#345457' }}>
+        <div className="mt-auto pt-2 flex flex-col gap-2">
+          <span className="text-base font-bold" style={{ color: '#345457' }}>
             {hasPromo(book) && (
               <span className="text-[11px] font-normal text-gray-400 line-through mr-1.5">{formatPrice(book.price)}</span>
             )}
@@ -127,9 +131,9 @@ export function BookCard({ book }: { book: Book }) {
             onClick={() => addItem(book)}
             disabled={outOfStock}
             aria-label="Agregar al carrito"
-            className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#345457] hover:text-white hover:border-transparent transition-all duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-500"
+            className="marli-add-cart"
           >
-            <CartIcon />
+            <CartIcon /> <span>{outOfStock ? 'Sin stock' : 'Agregar al carrito'}</span>
           </button>
         </div>
       </div>

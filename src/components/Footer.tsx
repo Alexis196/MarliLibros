@@ -26,7 +26,7 @@ const FOOTER_LINKS: Record<string, { label: string; href: string }[]> = {
 
 export function Footer() {
   return (
-    <footer style={{ backgroundColor: '#1E3134' }} className="text-white pt-9 sm:pt-10 pb-5 mt-auto">
+    <footer style={{ backgroundColor: '#1E3134' }} className="marli-footer text-white pt-8 pb-5 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr] gap-x-10 gap-y-8 lg:gap-x-[60px] mb-6">
           <div className="sm:col-span-2 lg:col-span-1 max-w-xs">
@@ -39,7 +39,7 @@ export function Footer() {
               className="mb-3"
             />
             <div className="w-8 h-px mb-3" style={{ backgroundColor: '#C8A86B', opacity: 0.5 }} />
-            <p className="text-[12px] text-white/55 leading-relaxed max-w-[260px] mb-3.5">
+            <p className="text-[12px] text-white/75 leading-relaxed max-w-[260px] mb-3.5">
               Desde 1999 acompañamos tu pasión por la lectura con una cuidada selección de libros y productos para todas las edades.
             </p>
             {(SOCIAL_LINKS.whatsapp || SOCIAL_LINKS.instagram) && (
@@ -50,9 +50,9 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Escribinos por WhatsApp"
-                    className="flex items-center justify-center w-9 h-9 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-200"
+                    className="flex items-center justify-center w-9 h-9 rounded-full border border-white/20 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-200"
                   >
-                    <Image src="/whatsapp.svg" alt="WhatsApp" width={36} height={36} />
+                    <Image src="/whatsapp.svg" alt="WhatsApp" width={23} height={23} className="brightness-0 invert" />
                   </a>
                 )}
                 {SOCIAL_LINKS.instagram && (
@@ -61,9 +61,9 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Seguinos en Instagram"
-                    className="flex items-center justify-center w-9 h-9 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-200"
+                    className="flex items-center justify-center w-9 h-9 rounded-full border border-white/20 hover:opacity-85 hover:-translate-y-0.5 transition-all duration-200"
                   >
-                    <Image src="/instagram.svg" alt="Instagram" width={36} height={36} />
+                    <Image src="/instagram.svg" alt="Instagram" width={23} height={23} className="brightness-0 invert" />
                   </a>
                 )}
               </div>
@@ -76,7 +76,7 @@ export function Footer() {
               <ul className="space-y-1.5">
                 {items.map(item => (
                   <li key={item.label}>
-                    <Link href={item.href} className="text-[12px] text-white/55 hover:text-[#C8A86B] transition-colors duration-200">{item.label}</Link>
+                    <Link href={item.href} className="text-[12px] text-white/75 hover:text-[#C8A86B] transition-colors duration-200">{item.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -92,7 +92,7 @@ export function Footer() {
                 </span>
               ))}
             </div>
-            <p className="text-[12px] text-white/55">Transferencia bancaria</p>
+            <p className="text-[12px] text-white/75">Transferencia bancaria</p>
           </div>
         </div>
 

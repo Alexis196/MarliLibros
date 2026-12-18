@@ -276,3 +276,198 @@ button:not(:disabled) {
   .marli-loader * { animation-duration: 3.6s !important; }
 }
 
+/* Marli storefront */
+.marli-store {
+  background: #faf7f2;
+  color: #28494b;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+.marli-navbar {
+  background: #faf7f2;
+  border-bottom: 1px solid #d8c7a6;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+.marli-hero {
+  max-width: 1280px;
+  min-height: 420px;
+}
+.marli-hero-art {
+  min-height: 300px;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to right, transparent, black 18%, black 91%, transparent);
+}
+.marli-hero-title {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.marli-hero-title em {
+  display: block;
+  font-weight: 500;
+}
+.marli-hero-title::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  margin-top: 16px;
+  background: #c5a46d;
+}
+.marli-section-title {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 700;
+  color: #28494b;
+}
+.marli-section-title::after {
+  display: inline-block;
+  content: "";
+  width: 40px;
+  height: 2px;
+  margin-left: 14px;
+  vertical-align: middle;
+  background: #c5a46d;
+}
+.marli-text-link {
+  color: #8b672e;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.marli-category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  padding: 12px;
+  border: 1px solid #e4d9ca;
+  border-radius: 16px;
+  background: #faf7f2;
+  box-shadow: 0 3px 10px #28494b0a;
+  transition: transform .2s, box-shadow .2s;
+}
+.marli-category-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px #28494b15;
+}
+.marli-category-art {
+  width: 100%;
+  height: 94px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.marli-category-icon {
+  height: 94px;
+  display: grid;
+  place-items: center;
+  color: #8b672e;
+}
+.marli-category-name {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-weight: 700;
+  font-size: 1.075rem;
+}
+.marli-upcoming {
+  margin-top: 14px;
+  color: #647570;
+  font-size: .85rem;
+}
+.marli-upcoming summary { cursor: pointer; }
+.marli-catalog-title {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.15;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-weight: 700;
+}
+.marli-catalog-title::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 2px;
+  margin-top: 12px;
+  background: #c5a46d;
+}
+.marli-result-count {
+  border: 1px solid #c5a46d;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.marli-filter-panel {
+  padding-block: 12px 20px;
+  border-bottom: 1px solid #e4d9ca;
+}
+.marli-filter-panel input, .marli-filter-panel select {
+  min-width: 0;
+  font-family: inherit;
+}
+.marli-book-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e4d9ca;
+  border-radius: 14px;
+  background: #fffdf9;
+  overflow: hidden;
+  box-shadow: 0 3px 12px #28494b0b;
+  transition: transform .25s, box-shadow .25s;
+}
+.marli-book-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px #28494b15;
+}
+.marli-book-cover {
+  background: #eee5d8;
+  overflow: hidden;
+}
+.marli-book-info {
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.marli-book-title {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #28494b;
+  line-height: 1.3;
+  margin-bottom: 5px;
+}
+.marli-add-cart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px;
+  border-radius: 8px;
+  font-size: .75rem;
+  font-weight: 600;
+  background: #28494b;
+  color: white;
+  transition: background .2s;
+}
+.marli-add-cart:not(:disabled):hover { background: #3c6364; }
+.marli-add-cart:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 767px) {
+  .marli-hero { min-height: 0; }
+  .marli-hero-art {
+    min-height: 220px;
+    mask-image: linear-gradient(to bottom, transparent, black 18%, black 90%, transparent);
+  }
+  .marli-category-art, .marli-category-icon { height: 76px; }
+  .marli-section-title::after { display: none; }
+  .marli-book-info { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marli-book-card, .marli-category-card { transition: none; }
+  .marli-book-card:hover, .marli-category-card:hover { transform: none; }
+}

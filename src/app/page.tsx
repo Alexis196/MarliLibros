@@ -17,6 +17,14 @@ function BookCarousel({ books, loading }: { books: Book[]; loading: boolean }) {
     scrollRef.current?.scrollBy({ left: dir === 'left' ? -320 : 320, behavior: 'smooth' });
   };
 
+  if (!loading && books.length <= 5) {
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        {books.map(book => <BookCard key={book.id} book={book} />)}
+        {!books.length && <p className="col-span-full text-[#647570]">Pronto tendremos más títulos.</p>}
+      </div>
+    );
+  }
   return (
     <div className="relative">
       <button onClick={() => scroll('left')} className="hidden sm:flex absolute -left-4 top-[45%] -translate-y-1/2 z-10 w-9 h-9 bg-[#FCFBF8] rounded-full shadow-md items-center justify-center text-gray-500 hover:text-[#345457] transition-colors border border-gray-100">
@@ -303,7 +311,7 @@ function Hero({ bookCount, hasNovedades }: { bookCount: number; hasNovedades: bo
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const section = canvas.parentElement as HTMLElement;
@@ -380,17 +388,17 @@ function Hero({ bookCount, hasNovedades }: { bookCount: number; hasNovedades: bo
 
   return (
     <section
-      className="relative overflow-hidden md:min-h-[580px] flex flex-col md:flex-row"
+      className="marli-hero relative overflow-hidden flex flex-col md:flex-row"
       style={{
-        background: '#F7F6F2',
-        width: '95%',
+        background: '#FAF7F2',
+        width: '100%',
         margin: '0 auto',
         borderRadius: '10px',
-        boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+        boxShadow: 'none',
       }}
     >
       {/* Columna izquierda: texto */}
-      <div className="relative z-20 flex-1 flex items-center px-4 sm:px-10 py-12 md:py-20">
+      <div className="relative z-20 flex-1 flex items-center px-4 sm:px-6 py-8 md:py-12">
         <div className="max-w-lg space-y-5 sm:space-y-6">
           {hasNovedades && (
             <span
@@ -402,13 +410,13 @@ function Hero({ bookCount, hasNovedades }: { bookCount: number; hasNovedades: bo
           )}
 
           <h1
-            className="font-black tracking-tight leading-[1.12]"
+            className="marli-hero-title"
             style={{ color: '#345457', fontSize: 'clamp(32px, 4.2vw, 56px)' }}
           >
-            Encontrá tu próxima historia
+            Encontrá tu <em>próxima historia</em>
           </h1>
 
-          <p className="text-gray-600 text-[16px] leading-relaxed max-w-sm">
+          <p className="text-gray-600 text-[16px] leading-relaxed max-w-lg">
             Libros, juegos didácticos, agendas, tarot, rompecabezas y mucho más para inspirar tu día a día.
           </p>
 
@@ -418,7 +426,7 @@ function Hero({ bookCount, hasNovedades }: { bookCount: number; hasNovedades: bo
                 <SearchIcon />
                 <input
                   type="text"
-                  placeholder="Buscar libros, autores..."
+                  placeholder="Buscar libros, autores..." aria-label="Buscar libros o autores"
                   className="flex-1 py-3 text-sm outline-none bg-transparent text-gray-600 placeholder-gray-400 min-w-0"
                   value={query}
                   onChange={e => setQuery(e.target.value)}
@@ -443,7 +451,7 @@ function Hero({ bookCount, hasNovedades }: { bookCount: number; hasNovedades: bo
               className="flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity"
               style={{ backgroundColor: '#345457' }}
             >
-              📖 Explorar catálogo
+              <IconBookOpenOutline /> Explorar catálogo
             </Link>
             {hasNovedades && (
               <Link
@@ -459,34 +467,13 @@ function Hero({ bookCount, hasNovedades }: { bookCount: number; hasNovedades: bo
       </div>
 
       {/* Columna derecha: imagen sin caja visible */}
-      <div className="relative hidden md:block md:w-[63%] shrink-0">
+      <div className="marli-hero-art relative w-full md:w-[55%] shrink-0">
         <Image
-          src="/bgGreen.jpeg"
+          src="/bgGreen.jpeg" sizes="(min-width: 768px) 55vw, 100vw"
           alt=""
           fill
-          style={{ objectFit: 'cover', objectPosition: '42% center' }}
-          priority
-        />
-        {/* Sombra sutil para dar profundidad debajo del libro principal */}
-        <div
-          className="absolute pointer-events-none"
-          style={{
-            left: '50%',
-            bottom: '14%',
-            width: '38%',
-            height: '14%',
-            transform: 'translateX(-50%)',
-            background: 'radial-gradient(ellipse at center, rgba(30,49,52,0.16) 0%, rgba(30,49,52,0) 72%)',
-            filter: 'blur(4px)',
-          }}
-        />
-        {/* Fade izquierdo para fundir con el fondo del hero sin corte visible */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(to right, #F7F6F2 0%, rgba(247,246,242,0.8) 8%, rgba(247,246,242,0.45) 16%, rgba(247,246,242,0.18) 24%, rgba(247,246,242,0) 32%)',
-          }}
+          style={{ objectFit: 'contain', objectPosition: 'center' }}
+          preload
         />
       </div>
 
@@ -497,66 +484,52 @@ function Hero({ bookCount, hasNovedades }: { bookCount: number; hasNovedades: bo
 
 // ─── Categories ───────────────────────────────────────────────────────────────
 
-function Categories({ categoryCounts }: { categoryCounts: Record<string, number> }) {
-  const ref = useRef<HTMLElement>(null);
-  useFadeUp(ref);
+const CATEGORY_ART: Record<string, string> = {
+  Autoayuda: 'autoayuda',
+  Ficción: 'ficcion',
+  Romance: 'romance',
+  'Terror y Suspenso': 'suspenso',
+  'No Ficción': 'no-ficcion',
+};
+
+function Categories({ categoryCounts, loading }: { categoryCounts: Record<string, number>; loading: boolean }) {
+  const categories = CATEGORIES.map(cat => ({ ...cat, count: categoryCounts[cat.name] ?? 0 }))
+    .sort((a, b) => b.count - a.count);
+  const available = categories.filter(cat => cat.count > 0);
+  const upcoming = categories.filter(cat => cat.count === 0);
 
   return (
-    <section
-      ref={ref}
-      className="py-9 sm:py-12 bg-[#E9EDEB]"
-      style={{ opacity: 0, transform: 'translateY(24px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}
-    >
+    <section className="py-7 sm:py-9">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
-          <h2 className="text-xl sm:text-2xl font-bold" style={{ color: '#345457' }}>Explorá por categoría</h2>
-          <Link href="/catalogo" className="text-sm text-gray-400 hover:text-[#345457] transition-colors duration-300 whitespace-nowrap">
-            Ver todas →
-          </Link>
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <h2 className="marli-section-title">Explorá por categoría</h2>
+          <Link href="/catalogo" className="marli-text-link">Ver todas →</Link>
         </div>
-
-        <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          {CATEGORIES
-            .map(cat => ({ ...cat, count: categoryCounts[cat.name] ?? 0 }))
-            .sort((a, b) => b.count - a.count)
-            .map(cat => {
-              const Icon = cat.Icon;
-              if (cat.count === 0) {
-                return (
-                  <div
-                    key={cat.name}
-                    className="flex flex-col items-center gap-3 sm:gap-4 p-4 sm:p-6 bg-white/60 rounded-2xl border border-transparent opacity-60 cursor-not-allowed"
-                  >
-                    <div className="text-[#345457]/40 [&_svg]:w-5 [&_svg]:h-5 sm:[&_svg]:w-6 sm:[&_svg]:h-6">
-                      <Icon />
-                    </div>
-                    <span className="text-[13px] sm:text-[15px] font-bold text-center leading-tight text-gray-400" style={{ fontFamily: 'var(--font-playfair)' }}>{cat.name}</span>
-                    <span className="text-[10px] sm:text-[11px] text-gray-400 tracking-wide uppercase">Próximamente</span>
-                  </div>
-                );
-              }
-              return (
-                <Link
-                  href={`/catalogo?categoria=${encodeURIComponent(cat.name)}`}
-                  key={cat.name}
-                  className="group flex flex-col items-center gap-3 sm:gap-4 p-4 sm:p-6 bg-white rounded-2xl border border-transparent shadow-sm hover:shadow-[0_12px_28px_rgba(52,84,87,0.14)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
-                >
-                  <div className="text-[#345457]/70 group-hover:text-[#C8A86B] transition-colors duration-300 [&_svg]:w-5 [&_svg]:h-5 sm:[&_svg]:w-6 sm:[&_svg]:h-6">
-                    <Icon />
-                  </div>
-                  <span className="text-[13px] sm:text-[15px] font-bold text-center leading-tight" style={{ color: '#345457', fontFamily: 'var(--font-playfair)' }}>{cat.name}</span>
-                  <span className="text-[10px] sm:text-[11px] text-gray-400 tracking-wide group-hover:text-[#C8A86B] transition-colors duration-300">{cat.count} títulos</span>
-                </Link>
-              );
-            })}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          {loading ? Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="h-36 rounded-2xl bg-[#EFE6D9] animate-pulse" />
+          )) : available.map(({ name, count, Icon }) => (
+            <Link href={`/catalogo?categoria=${encodeURIComponent(name)}`} key={name} className="marli-category-card">
+              {CATEGORY_ART[name] ? (
+                <Image src={`/categories/${CATEGORY_ART[name]}.webp`} alt="" width={240} height={140} className="marli-category-art" />
+              ) : <div className="marli-category-icon"><Icon /></div>}
+              <span className="marli-category-name">{name}</span>
+              <span className="text-xs text-[#647570]">{count} {count === 1 ? 'título' : 'títulos'}</span>
+            </Link>
+          ))}
         </div>
+        {!loading && upcoming.length > 0 && (
+          <details className="marli-upcoming">
+            <summary>Próximamente · {upcoming.length} categorías</summary>
+            <ul className="flex flex-wrap gap-2 mt-3">
+              {upcoming.map(cat => <li key={cat.name} className="rounded-full border border-[#DED4C5] px-3 py-1 text-xs">{cat.name}</li>)}
+            </ul>
+          </details>
+        )}
       </div>
     </section>
   );
 }
-
-// ─── Novedades ────────────────────────────────────────────────────────────────
-
 function Novedades({ books, loading }: { books: Book[]; loading: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useFadeUp(ref);
@@ -571,13 +544,13 @@ function Novedades({ books, loading }: { books: Book[]; loading: boolean }) {
         opacity: 0,
         transform: 'translateY(24px)',
         transition: 'opacity 0.6s ease, transform 0.6s ease',
-        backgroundColor: '#E9EDEB',
+        backgroundColor: '#FAF7F2',
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-10">
           <div className="flex items-center gap-3">
-            <h2 className="text-xl sm:text-2xl font-bold" style={{ color: '#345457' }}>Novedades</h2>
+            <h2 className="marli-section-title" style={{ color: '#345457' }}>Novedades</h2>
             <span
               className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide border"
               style={{ color: '#C8A86B', borderColor: '#C8A86B' }}
@@ -585,7 +558,7 @@ function Novedades({ books, loading }: { books: Book[]; loading: boolean }) {
               Últimos 7 días
             </span>
           </div>
-          <Link href="/catalogo?novedades=1" className="text-sm text-gray-400 hover:text-[#345457] transition-colors duration-300 whitespace-nowrap">
+          <Link href="/catalogo?novedades=1" className="marli-text-link">
             Ver todas →
           </Link>
         </div>
@@ -604,16 +577,16 @@ function AllBooks({ books, loading }: { books: Book[]; loading: boolean }) {
   return (
     <section
       ref={ref}
-      className="py-9 sm:py-12 bg-[#F2ECE3]"
+      className="py-7 sm:py-9 bg-[#FAF7F2]"
       style={{ opacity: 0, transform: 'translateY(24px)', transition: 'opacity 0.6s ease, transform 0.6s ease' }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-8 sm:mb-10">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold" style={{ color: '#345457' }}>Catálogo destacado</h2>
+            <h2 className="marli-section-title" style={{ color: '#345457' }}>Catálogo destacado</h2>
             <p className="text-[13px] sm:text-[14px] text-gray-500 mt-1.5">Una selección especial de nuestros títulos más elegidos.</p>
           </div>
-          <Link href="/catalogo" className="text-sm text-gray-400 hover:text-[#345457] transition-colors duration-300 whitespace-nowrap mt-1">
+          <Link href="/catalogo" className="marli-text-link mt-1">
             Ver catálogo completo →
           </Link>
         </div>
@@ -674,8 +647,8 @@ function FeaturedAuthors({ authors, loading }: { authors: Author[]; loading: boo
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-10">
-          <h2 className="text-xl sm:text-2xl font-bold" style={{ color: '#345457' }}>Autores destacados</h2>
-          <Link href="/autores" className="text-sm text-gray-400 hover:text-[#345457] transition-colors duration-300 whitespace-nowrap">
+          <h2 className="marli-section-title" style={{ color: '#345457' }}>Autores destacados</h2>
+          <Link href="/autores" className="marli-text-link">
             Ver todos →
           </Link>
         </div>
@@ -901,10 +874,10 @@ export default function Home() {
   const featuredAuthors = authors.filter(a => a.featured);
 
   return (
-    <main style={{ backgroundColor: '#F7F6F2' }}>
+    <main className="marli-store">
       <Navbar />
       <Hero bookCount={totalBooks} hasNovedades={novedades.length > 0} />
-      <Categories categoryCounts={categoryCounts} />
+      <Categories categoryCounts={categoryCounts} loading={storeLoading} />
       <Novedades books={novedades} loading={loading} />
       <AllBooks books={featuredBooks} loading={loading} />
       <Benefits />

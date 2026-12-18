@@ -81,7 +81,7 @@ export function Navbar() {
 
   return (
     <nav
-      className="bg-[#FCFBF8] sticky top-0 z-50 transition-all duration-300"
+      className="marli-navbar sticky top-0 z-50 transition-all duration-300"
       style={{ boxShadow: scrolled ? '0 2px 16px rgba(27,46,94,0.07)' : 'none' }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-20">

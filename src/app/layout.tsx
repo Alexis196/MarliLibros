@@ -9,7 +9,7 @@ import { BooksProvider } from "@/contexts/BooksContext";
 import { CartDrawer } from "@/components/CartDrawer";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"] });
+const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: "Marli Libros — Encontrá tu próxima historia",

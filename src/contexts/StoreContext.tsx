@@ -65,14 +65,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ),
     ]).then(async ([novedadesRes, featuredRes, countRes, categoryPairs]) => {
       let featured = featuredRes.data ?? [];
-      if (featured.length === 0) {
+      if (featured.length < 5) {
         const { data: recent } = await supabase
           .from('books')
           .select(BOOK_COLUMNS)
           .eq('status', 'published')
           .order('created_at', { ascending: false })
           .limit(FEATURED_LIMIT);
-        featured = recent ?? [];
+        const featuredIds = new Set(featured.map(book => book.id));
+        const supplemental = (recent ?? []).filter(book => !featuredIds.has(book.id));
+        featured = [...featured, ...supplemental].slice(0, featured.length === 0 ? FEATURED_LIMIT : 5);
       }
 
       const newData: StoreData = {
