@@ -41,9 +41,9 @@ function Field({ label, required, error, children }: { label: string; required?:
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-white overflow-hidden" style={{ boxShadow: '0 2px 12px rgba(52,84,87,0.06)' }}>
-      <div className="px-6 py-4 border-b border-gray-100">
-        <h3 className="text-sm font-semibold" style={{ color: BRAND }}>{title}</h3>
+    <div className="admin-form-section">
+      <div className="admin-form-section-header">
+        <h3 className="admin-form-section-title">{title}</h3>
       </div>
       <div className="px-6 py-5 space-y-4">{children}</div>
     </div>
@@ -164,21 +164,21 @@ export function AuthorForm({ initialAuthor }: { initialAuthor?: AdminAuthor }) {
 
   return (
     <div>
-      <div className="sticky top-0 z-30 -mx-5 sm:-mx-8 px-5 sm:px-8 py-3 mb-6 flex items-center justify-between gap-4 flex-wrap"
-        style={{ background: 'rgba(247,246,242,0.95)', backdropFilter: 'blur(8px)', borderBottom: '1px solid rgba(52,84,87,0.08)' }}>
+      <div className="admin-form-header sticky top-0 z-30 -mx-5 sm:-mx-8 px-5 sm:px-8 py-3 mb-6 flex items-center justify-between gap-4 flex-wrap"
+        style={{ background: 'rgba(244,245,240,0.96)', backdropFilter: 'blur(8px)', borderBottom: '1px solid rgba(52,84,87,0.08)' }}>
         <div className="flex items-center gap-2 text-sm">
           <Link href="/admin/autores" className="text-gray-400 hover:text-gray-600 transition-colors">← Autores</Link>
           <span className="text-gray-300">/</span>
-          <span className="font-medium" style={{ color: BRAND }}>{isEditing ? 'Editar autor' : 'Nuevo autor'}</span>
+          <span className="admin-form-heading">{isEditing ? 'Editar autor' : 'Nuevo autor'}</span>
         </div>
         <div className="flex items-center gap-2">
           {errors.global && <p className="text-[12px] text-red-500 mr-2">⚠ {errors.global}</p>}
           <button type="button" onClick={() => router.push('/admin/autores')}
-            className="px-4 py-2 rounded-xl text-sm font-medium text-gray-500 border border-gray-200 hover:border-gray-300 hover:text-gray-700 transition-colors">
+            className="admin-secondary-action">
             Cancelar
           </button>
           <button type="button" onClick={submit} disabled={submitting}
-            className="px-5 py-2 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60"
+            className="admin-primary-action disabled:opacity-60"
             style={{ background: BRAND }}>
             {submitting ? 'Guardando…' : isEditing ? 'Guardar cambios' : '● Publicar'}
           </button>
@@ -213,7 +213,7 @@ export function AuthorForm({ initialAuthor }: { initialAuthor?: AdminAuthor }) {
           </Section>
         </div>
 
-        <div className="w-64 shrink-0 hidden sm:block">
+        <div className="w-64 shrink-0 hidden lg:block">
           <Section title="Foto">
             <PhotoZone preview={preview} name={name} onFile={handleImageFile} onClear={handleClearPhoto} />
             {errors.photo && <p className="text-[11px] text-red-500 mt-2 text-center">⚠ {errors.photo}</p>}
@@ -221,7 +221,7 @@ export function AuthorForm({ initialAuthor }: { initialAuthor?: AdminAuthor }) {
         </div>
       </div>
 
-      <div className="sm:hidden mt-5 max-w-3xl">
+      <div className="lg:hidden mt-5 max-w-3xl">
         <Section title="Foto">
           <PhotoZone preview={preview} name={name} onFile={handleImageFile} onClear={handleClearPhoto} />
           {errors.photo && <p className="text-[11px] text-red-500 mt-2 text-center">⚠ {errors.photo}</p>}

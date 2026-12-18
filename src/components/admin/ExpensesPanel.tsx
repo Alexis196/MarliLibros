@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { AdminDeleteModal } from './AdminDeleteModal';
 import { convertImageToWebp } from '@/lib/image-conversion';
 import {
   useAdminExpenses,
@@ -126,26 +127,26 @@ function BarChart({ data }: { data: { month: string; total: number }[] }) {
   const now = new Date().toISOString().slice(0, 7);
 
   return (
-    <div className="flex items-end gap-2" style={{ height: '96px' }}>
+    <div className="flex items-end gap-2" style={{ height: '142px' }}>
       {data.map(({ month, total }) => {
         const pct       = Math.max((total / max) * 100, total > 0 ? 5 : 1);
         const isCurrent = month === now;
         const mm        = month.slice(5);
         return (
           <div key={month} className="flex-1 flex flex-col items-center gap-1 group">
-            <div className="w-full flex items-end justify-center" style={{ height: '76px' }}>
+            <div className="w-full flex items-end justify-center" style={{ height: '116px' }}>
               <div
-                className="w-full rounded-t-md transition-all duration-500 relative"
-                style={{ height: `${pct}%`, background: isCurrent ? BRAND : '#9AA6A4', opacity: isCurrent ? 1 : 0.4 }}
+                className="admin-expense-bar transition-all duration-500 relative"
+                style={{ height: `${pct}%`, background: isCurrent ? BRAND : '#B99B63' }}
               >
                 {total > 0 && (
-                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] text-[#62736C] opacity-100 transition-opacity pointer-events-none">
                     {formatPrice(total)}
                   </div>
                 )}
               </div>
             </div>
-            <span className="text-[10px] text-gray-400">{MONTH_NAMES[mm] ?? mm}</span>
+            <span className="text-xs text-[#62736C]">{MONTH_NAMES[mm] ?? mm}</span>
           </div>
         );
       })}
@@ -161,48 +162,16 @@ function MetricCard({
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-col gap-0.5 rounded-xl bg-white px-4 py-3 text-left transition-all duration-150 ${onClick ? 'hover:shadow-md cursor-pointer' : 'cursor-default'}`}
-      style={{ boxShadow: '0 2px 12px rgba(52,84,87,0.06)' }}
+      className="admin-summary-card" data-warning={label === 'Sin comprobante' && value !== '0' || undefined}
+
     >
-      <span className="text-[11px] font-medium text-gray-400">{label}</span>
-      <span className="text-base font-bold" style={{ color: BRAND }}>{value}</span>
-      {sub && <span className="text-[11px] font-medium" style={{ color: subColor ?? '#9AA6A4' }}>{sub}</span>}
+      <span className="admin-summary-label">{label}</span>
+      <span className="admin-summary-value">{value}</span>
+      {sub && <span className="admin-summary-sub" style={{ color: subColor ?? '#62736C' }}>{sub}</span>}
     </button>
   );
 }
 
-// ─── Delete confirm modal ───────────────────────────────────────────────────────
-// Modal centrado (fixed) en vez de popover anclado al botón: anclado, el
-// overflow-hidden de la card que redondea la lista lo recortaba y quedaba invisible.
-function DeleteConfirmModal({
-  onConfirm, onCancel, loading,
-}: { onConfirm: () => void; onCancel: () => void; loading: boolean }) {
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" style={{ background: 'rgba(28,43,44,0.35)' }} onMouseDown={onCancel}>
-      <div
-        onMouseDown={e => e.stopPropagation()}
-        className="w-full max-w-sm rounded-xl bg-white p-4"
-        style={{ boxShadow: '0 20px 48px rgba(0,0,0,0.25)' }}
-      >
-        <p className="text-sm font-semibold text-gray-800 mb-1">¿Eliminar este gasto?</p>
-        <p className="text-[11px] text-gray-400 mb-3">Esta acción no se puede deshacer.</p>
-        <div className="flex gap-2">
-          <button type="button" onClick={onCancel}
-            className="flex-1 rounded-lg border border-gray-200 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
-            Cancelar
-          </button>
-          <button type="button" onClick={onConfirm} disabled={loading}
-            className="flex-1 rounded-lg py-1.5 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer hover:opacity-90 transition-opacity"
-            style={{ background: '#B85C5C' }}>
-            {loading ? 'Eliminando…' : 'Eliminar'}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Tags Input ───────────────────────────────────────────────────────────────
 function TagsInput({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => void }) {
   const [input, setInput] = useState('');
   function add() {
@@ -479,14 +448,14 @@ function ExpenseDrawer({
     <>
       {/* Overlay */}
       <div
-        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] transition-opacity duration-200"
+        className="admin-modal-backdrop fixed inset-0 z-40 transition-opacity duration-200"
         style={{ opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none' }}
         onClick={onClose}
       />
 
       {/* Drawer */}
       <div
-        className="fixed right-0 top-0 z-50 h-full w-full max-w-[480px] bg-white flex flex-col"
+        className="admin-drawer fixed right-0 top-0 z-50 h-full w-full max-w-[540px] flex flex-col" role={open ? 'dialog' : undefined} aria-modal={open ? true : undefined} aria-label={mode === 'new' ? 'Nuevo gasto' : 'Editar gasto'} aria-hidden={!open} inert={!open}
         style={{
           transform: open ? 'translateX(0)' : 'translateX(100%)',
           transition: 'transform 210ms cubic-bezier(0.25,0,0,1)',
@@ -494,14 +463,14 @@ function ExpenseDrawer({
         }}
       >
         {/* Header */}
-        <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div className="admin-drawer-header shrink-0 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold" style={{ color: BRAND, fontFamily: 'var(--font-playfair)' }}>
+            <h2 className="admin-drawer-title">
               {mode === 'new' ? 'Nuevo gasto' : 'Editar gasto'}
             </h2>
             <p className="text-[11px] text-gray-400 mt-0.5">Los campos con * son obligatorios</p>
           </div>
-          <button type="button" onClick={onClose}
+          <button type="button" onClick={onClose} aria-label="Cerrar formulario"
             className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer text-xl leading-none">
             ×
           </button>
@@ -513,7 +482,7 @@ function ExpenseDrawer({
           onSubmit={e => { e.preventDefault(); void submit(); }}
         >
           {/* Scrollable fields */}
-          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          <div className="admin-drawer-body flex-1 overflow-y-auto space-y-5">
 
             {/* Description */}
             <div>
@@ -706,7 +675,7 @@ function ExpenseDrawer({
           </div>
 
           {/* Sticky footer inside form */}
-          <div className="shrink-0 px-6 py-4 border-t border-gray-100 flex items-center justify-between gap-3 bg-white">
+          <div className="admin-drawer-footer shrink-0 flex items-center justify-between gap-3">
             <button type="button" onClick={onClose}
               className="rounded-xl border border-gray-200 px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
               Cancelar
@@ -742,62 +711,55 @@ function ExpenseRow({
 
   return (
     <div
-      className="relative flex items-center gap-4 px-5 py-4 hover:bg-[#F7F6F2] transition-colors duration-120 group"
+      className="admin-list-row admin-expense-row group"
       style={{ borderLeft: `2px solid ${meta.color}` }}
     >
       {/* Category dot */}
-      <div className="w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-150 group-hover:scale-125" style={{ background: meta.color }} title={meta.name} />
+      <div className="admin-expense-icon" style={{ color: meta.color }} title={meta.name}>{meta.icon}</div>
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-gray-800 truncate">{expense.description}</p>
-        <p className="text-[12px] text-gray-400 mt-0.5 truncate">
+        <p className="admin-list-name">{expense.description}</p>
+        <p className="admin-list-meta">
           {expense.supplier && <span className="mr-1">{expense.supplier} ·</span>}
-          <span>{formatDate(expense.expense_date)}</span>
+          <span>{formatDate(expense.expense_date)} · {meta.name}</span>
           {expense.invoice_number && <span className="ml-1">· {expense.invoice_number}</span>}
         </p>
       </div>
 
       {/* Payment */}
       {pm && (
-        <span className="hidden sm:flex items-center gap-1 text-[11px] text-gray-400 shrink-0">
+        <span className="admin-expense-payment">
           {pm.icon} {pm.label}
         </span>
       )}
 
       {/* Receipt indicator */}
-      <span className={`text-sm shrink-0 transition-opacity ${expense.receipt_url ? 'opacity-80' : 'opacity-15'}`} title={expense.receipt_url ? 'Con comprobante' : 'Sin comprobante'}>
-        📎
+      <span className="admin-receipt-status" data-missing={!expense.receipt_url || undefined}>
+        {expense.receipt_url ? 'Con comprobante' : 'Sin comprobante'}
       </span>
 
       {/* Amount */}
-      <span className="text-sm font-bold shrink-0 text-gray-900">
+      <span className="admin-list-price">
         {formatPrice(expense.amount, expense.currency ?? 'ARS')}
       </span>
 
-      {/* Mobile: always-visible edit button */}
-      <button type="button" onClick={onEdit}
-        className="sm:hidden w-9 h-9 flex items-center justify-center rounded-lg text-gray-400 active:text-[#345457] transition-colors shrink-0 text-sm"
-        aria-label="Editar">
-        ✏️
-      </button>
-
-      {/* Desktop: hover actions */}
-      <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150 shrink-0">
+      <div className="admin-row-actions">
         <button type="button" onClick={onEdit} title="Editar"
-          className="p-1.5 rounded-lg hover:bg-white text-gray-400 hover:text-[#345457] transition-colors cursor-pointer text-sm">✏️</button>
+          className="admin-row-action">Editar</button>
         <button type="button" onClick={onDuplicate} title="Duplicar"
-          className="p-1.5 rounded-lg hover:bg-white text-gray-400 hover:text-[#345457] transition-colors cursor-pointer text-sm">📋</button>
+          className="admin-row-action">Duplicar</button>
         <button type="button" onClick={() => setShowDel(true)} title="Eliminar"
-          className="p-1.5 rounded-lg hover:bg-white text-gray-400 hover:text-red-400 transition-colors cursor-pointer text-sm">🗑️</button>
+          className="admin-row-action admin-row-danger">Eliminar</button>
+      </div>
         {showDel && (
-          <DeleteConfirmModal
+          <AdminDeleteModal title="Eliminar gasto" description={`¿Eliminar “${expense.description}”? Esta acción no se puede deshacer.`}
             onConfirm={onDelete}
             onCancel={() => setShowDel(false)}
             loading={deleting}
           />
         )}
-      </div>
+
     </div>
   );
 }
@@ -805,9 +767,9 @@ function ExpenseRow({
 // ─── Empty State ──────────────────────────────────────────────────────────────
 function EmptyState({ type, onNew }: { type: 'none' | 'search' | 'filter'; onNew: () => void }) {
   if (type === 'none') return (
-    <div className="flex flex-col items-center justify-center py-20 px-8 text-center">
-      <div className="text-5xl mb-4">💰</div>
-      <h3 className="text-base font-bold text-gray-700 mb-2">Empezá a registrar tus gastos</h3>
+    <div className="admin-empty-state">
+      <div className="admin-empty-icon">💰</div>
+      <h3 className="text-base font-bold text-[#28494b] mb-2">Empezá a registrar tus gastos</h3>
       <p className="text-sm text-gray-400 max-w-xs mb-6">
         Llevá el control por categoría, proveedor y método de pago. Adjuntá comprobantes y exportá tu historial cuando lo necesites.
       </p>
@@ -1010,21 +972,21 @@ export function ExpensesPanel() {
   const showChart = Boolean(stats && stats.monthly.some(m => m.total > 0));
 
   return (
-    <div>
+    <div className="admin-management">
       <style>{`@keyframes slideRight { from { transform: translateX(12px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }`}</style>
 
       <ToastList toasts={toasts} remove={id => setToasts(prev => prev.filter(t => t.id !== id))} />
 
       {/* ── Header ── */}
       <div className="mb-5">
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div className="admin-management-header mb-4">
           <div>
-            <h1 className="text-2xl font-bold" style={{ color: BRAND, fontFamily: 'var(--font-playfair)' }}>Gastos</h1>
+            <h1 className="admin-management-title" style={{ color: BRAND, fontFamily: 'var(--font-playfair)' }}>Gastos</h1>
             <p className="text-[12px] text-gray-400 mt-0.5">{loading ? '—' : total > 0 ? `${total} registros` : 'Sin registros'}</p>
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={exportCSV} disabled={expenses.length === 0}
-              className="flex items-center gap-1.5 rounded-xl border border-gray-200 px-3.5 py-2 text-sm font-medium text-gray-600 hover:bg-white transition-colors cursor-pointer disabled:opacity-40">
+              className="admin-secondary-action disabled:opacity-40">
               ↓ Exportar CSV
             </button>
             <button type="button" onClick={openNew}
@@ -1036,7 +998,7 @@ export function ExpensesPanel() {
         </div>
 
         {/* Metrics */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="admin-expense-metrics">
           <MetricCard
             label="Este mes"
             value={stats ? formatPrice(stats.totalThisMonth) : '—'}
@@ -1070,7 +1032,7 @@ export function ExpensesPanel() {
 
       {/* Insights */}
       {insights.length > 0 && (
-        <div className="mb-4 rounded-2xl px-4 py-3 flex flex-wrap gap-x-6 gap-y-1"
+        <div className="admin-insights mb-4"
           style={{ background: '#FFFBF0', border: '1px solid #F3E8C8' }}>
           {insights.map((s, i) => <span key={i} className="text-[12px] font-medium text-amber-800">{s}</span>)}
         </div>
@@ -1078,7 +1040,7 @@ export function ExpensesPanel() {
 
       {/* Chart */}
       {showChart && (
-        <div className="rounded-2xl bg-white mb-4 overflow-hidden" style={{ boxShadow: '0 2px 12px rgba(52,84,87,0.06)' }}>
+        <div className="admin-list-panel admin-expense-chart mb-4" >
           <button type="button" onClick={() => setChartOpen(o => !o)}
             className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-gray-50 transition-colors cursor-pointer">
             <span className="text-sm font-semibold text-gray-700">Evolución mensual</span>
@@ -1093,7 +1055,7 @@ export function ExpensesPanel() {
       )}
 
       {/* Toolbar */}
-      <div className="rounded-2xl bg-white mb-4 px-4 py-3 flex flex-wrap gap-2 items-center" style={{ boxShadow: '0 2px 12px rgba(52,84,87,0.06)' }}>
+      <div className="admin-toolbar mb-4">
         {/* Search */}
         <div className="relative flex-1 min-w-[180px]">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">🔍</span>
@@ -1146,7 +1108,7 @@ export function ExpensesPanel() {
       </div>
 
       {/* List */}
-      <div className="rounded-2xl bg-white overflow-hidden" style={{ boxShadow: '0 2px 12px rgba(52,84,87,0.06)' }}>
+      <div className="admin-list-panel">
         {loading ? (
           <div className="divide-y divide-gray-50">
             {Array.from({ length: 7 }).map((_, i) => <SkeletonRow key={i} />)}

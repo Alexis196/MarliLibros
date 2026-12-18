@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
+import { AdminDeleteModal } from '@/components/admin/AdminDeleteModal';
 import { useAdminAuthors, type AdminAuthor } from '@/contexts/AdminAuthorsContext';
 
 const BRAND = '#345457';
@@ -19,27 +20,6 @@ function SkeletonRow() {
   );
 }
 
-// ─── Delete confirm modal ───────────────────────────────────────────────────────
-// Modal centrado (fixed) en vez de popover anclado al botón: anclado, el
-// overflow-hidden de la card que redondea la lista lo recortaba y quedaba invisible.
-function DeleteConfirmModal({ name, onConfirm, onCancel }: { name: string; onConfirm: () => void; onCancel: () => void }) {
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" style={{ background: 'rgba(28,43,44,0.35)' }} onMouseDown={onCancel}>
-      <div
-        onMouseDown={e => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl"
-        style={{ boxShadow: '0 20px 48px rgba(0,0,0,0.25)' }}
-      >
-        <p className="text-sm text-gray-700 mb-4">¿Eliminar <span className="font-semibold">"{name}"</span>? Esta acción no se puede deshacer.</p>
-        <div className="flex gap-2">
-          <button onClick={onCancel} className="flex-1 py-1.5 rounded-lg text-sm text-gray-500 border border-gray-200 hover:border-gray-300 transition-colors">Cancelar</button>
-          <button onClick={onConfirm} className="flex-1 py-1.5 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90" style={{ background: '#B85C5C' }}>Eliminar</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ─── Author row ───────────────────────────────────────────────────────────────
 function AuthorRow({ author, onFeaturedToggle, onDeleteRequest, updatingId }: {
   author: AdminAuthor;
@@ -48,8 +28,8 @@ function AuthorRow({ author, onFeaturedToggle, onDeleteRequest, updatingId }: {
   updatingId: string | null;
 }) {
   return (
-    <div className="group/row relative flex items-center gap-3 px-4 py-2.5 border-t border-gray-100 hover:bg-[#F7F6F2] transition-colors duration-150">
-      <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 shrink-0">
+    <div className="admin-list-row admin-author-row">
+      <div className="admin-author-avatar">
         {author.photo_url
           ? <img src={author.photo_url} alt="" className="w-full h-full object-cover" />
           : <div className="w-full h-full flex items-center justify-center text-white text-sm font-bold" style={{ backgroundColor: BRAND }}>{author.name[0]}</div>
@@ -58,30 +38,25 @@ function AuthorRow({ author, onFeaturedToggle, onDeleteRequest, updatingId }: {
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-sm font-semibold text-gray-800 truncate">{author.name}</span>
+          <span className="admin-list-name">{author.name}</span>
           {author.featured && (
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0" style={{ background: 'rgba(200,168,107,0.18)', color: '#9A7840' }}>★ Dest.</span>
           )}
         </div>
-        {author.nationality && <p className="text-[11px] text-gray-400 truncate mt-0.5">{author.nationality}</p>}
+        {author.nationality && <p className="admin-list-meta">{author.nationality}</p>}
       </div>
 
-      <Link href={`/admin/autores/${author.id}/editar`}
-        className="sm:hidden shrink-0 w-9 h-9 flex items-center justify-center rounded-lg transition-colors active:bg-gray-100"
-        style={{ color: BRAND }} aria-label="Editar">✏</Link>
-
-      <div className="hidden sm:flex absolute right-0 top-0 bottom-0 items-center pr-3 gap-1 opacity-0 group-hover/row:opacity-100 transition-opacity duration-150"
-        style={{ background: 'linear-gradient(to right, transparent, #F7F6F2 40px, #F7F6F2)' }}>
+      <div className="admin-row-actions">
         <Link href={`/admin/autores/${author.id}/editar`}
-          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-colors hover:bg-white" style={{ color: BRAND }}>✏ Editar</Link>
+          className="admin-row-action" style={{ color: BRAND }}>Editar</Link>
         <button onClick={() => onFeaturedToggle(author.id, !author.featured)}
           disabled={updatingId === author.id}
-          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg hover:bg-white transition-colors disabled:opacity-40"
-          style={{ color: author.featured ? '#9A7840' : '#9AA6A4' }}>
+          className="admin-row-action disabled:opacity-40"
+          style={{ color: author.featured ? '#9A7840' : '#62736C' }}>
           {author.featured ? '★ Quitar dest.' : '☆ Destacar'}
         </button>
         <button onClick={() => onDeleteRequest(author.id)}
-          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg hover:bg-white transition-colors" style={{ color: '#B85C5C' }}>🗑</button>
+          className="admin-row-action" style={{ color: '#B85C5C' }}>Eliminar</button>
       </div>
     </div>
   );
@@ -96,10 +71,10 @@ function EmptyState({ isSearch }: { isSearch: boolean }) {
     </div>
   );
   return (
-    <div className="flex flex-col items-center justify-center py-20 gap-4">
-      <span className="text-5xl">✍️</span>
-      <p className="text-gray-500 font-medium">Todavía no hay autores cargados</p>
-      <Link href="/admin/autores/nuevo" className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white" style={{ background: BRAND }}>+ Cargar el primero</Link>
+    <div className="admin-empty-state">
+      <span className="admin-empty-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></span>
+      <h2>Todavía no hay autores cargados</h2><p>Agregá los autores de tu catálogo y administrá sus perfiles.</p>
+      <Link href="/admin/autores/nuevo" className="admin-primary-action">+ Cargar el primero</Link>
     </div>
   );
 }
@@ -149,24 +124,25 @@ export default function AdminAutoresPage() {
   };
 
   return (
-    <div>
-      <div className="flex flex-col gap-3 mb-5">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
+    <div className="admin-management">
+      <div className="admin-management-heading">
+        <div className="admin-management-header">
           <div>
-            <h1 className="text-2xl font-bold" style={{ color: BRAND, fontFamily: 'var(--font-playfair)' }}>Autores</h1>
+            <h1 className="admin-management-title" style={{ color: BRAND, fontFamily: 'var(--font-playfair)' }}>Autores</h1>
             <p className="text-[12px] text-gray-500 mt-1">{authors.length} autor{authors.length !== 1 ? 'es' : ''}</p>
           </div>
-          <Link href="/admin/autores/nuevo" className="px-5 py-2 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity" style={{ background: BRAND }}>
+          <Link href="/admin/autores/nuevo" className="admin-primary-action">
             + Nuevo autor
           </Link>
         </div>
 
-        <div className="relative max-w-sm">
+        <div className="admin-toolbar">
+          <div className="relative w-full max-w-lg">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Buscar por nombre…"
+            placeholder="Buscar por nombre…" aria-label="Buscar autores"
             className="w-full pl-9 pr-9 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)] transition-all bg-white"
           />
           {search && (
@@ -175,7 +151,8 @@ export default function AdminAutoresPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white overflow-hidden" style={{ boxShadow: '0 4px 20px rgba(52,84,87,0.06)' }}>
+      </div>
+      <div className="admin-list-panel">
         {loading
           ? Array.from({ length: 6 }).map((_, i) => <SkeletonRow key={i} />)
           : authors.length === 0
@@ -196,8 +173,8 @@ export default function AdminAutoresPage() {
         const target = authors.find(a => a.id === deleteConfirmId);
         if (!target) return null;
         return (
-          <DeleteConfirmModal
-            name={target.name}
+          <AdminDeleteModal
+            title="Eliminar autor" description={`¿Eliminar “${target.name}”? Esta acción no se puede deshacer.`}
             onConfirm={() => handleDeleteConfirm(target.id)}
             onCancel={() => setDeleteConfirmId(null)}
           />

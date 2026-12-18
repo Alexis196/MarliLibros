@@ -71,17 +71,17 @@ function exportToCSV(orders: AdminOrder[], filename: string) {
 type StatusCfg = { label: string; icon: string; color: string; bg: string };
 
 const STATUS_MAP: Record<string, StatusCfg> = {
-  pending:           { label: 'Pago pendiente', icon: '⏳', color: '#C8A86B', bg: 'rgba(200,168,107,0.12)' },
+  pending:           { label: 'Pago pendiente', icon: '⏳', color: '#95692D', bg: 'rgba(200,168,107,0.12)' },
   in_process:        { label: 'Procesando',     icon: '🔄', color: '#6B8EC8', bg: 'rgba(107,142,200,0.12)' },
   approved_pending:  { label: 'Por despachar',  icon: '📦', color: '#345457', bg: 'rgba(52,84,87,0.10)'    },
   approved_shipped:  { label: 'Despachado',     icon: '✓',  color: '#4A9B6F', bg: 'rgba(74,155,111,0.12)' },
   rejected:          { label: 'Rechazado',      icon: '✗',  color: '#B85C5C', bg: 'rgba(184,92,92,0.12)'  },
-  cancelled:         { label: 'Cancelado',      icon: '—',  color: '#9AA6A4', bg: 'rgba(154,166,164,0.12)'},
+  cancelled:         { label: 'Cancelado',      icon: '—',  color: '#62736C', bg: 'rgba(154,166,164,0.12)'},
 };
 
 function getStatusConfig(status: string, shipped: boolean): StatusCfg {
   if (status === 'approved') return shipped ? STATUS_MAP.approved_shipped : STATUS_MAP.approved_pending;
-  return STATUS_MAP[status] ?? { label: status, icon: '●', color: '#9AA6A4', bg: 'rgba(154,166,164,0.12)' };
+  return STATUS_MAP[status] ?? { label: status, icon: '●', color: '#62736C', bg: 'rgba(154,166,164,0.12)' };
 }
 
 // ─── Amount filter options ────────────────────────────────────────────────────
@@ -100,7 +100,7 @@ function StatusBadge({ status, shipped }: { status: string; shipped: boolean }) 
   const cfg = getStatusConfig(status, shipped);
   return (
     <span
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap"
+      className="admin-status-chip"
       style={{ backgroundColor: cfg.bg, color: cfg.color }}
     >
       <span>{cfg.icon}</span>
@@ -112,7 +112,7 @@ function StatusBadge({ status, shipped }: { status: string; shipped: boolean }) 
 function SkeletonRow() {
   return (
     <div className="px-5 py-4 border-t border-gray-100 first:border-t-0 animate-pulse">
-      <div className="hidden sm:grid items-center gap-3" style={{ gridTemplateColumns: '28px 88px 1fr 96px 52px 90px 130px 68px' }}>
+      <div className="hidden sm:grid items-center gap-3" style={{ gridTemplateColumns: '22px 74px minmax(130px, 1fr) minmax(105px, .65fr) 44px minmax(85px, .4fr) 142px 70px' }}>
         <div className="w-4 h-4 bg-gray-100 rounded" />
         <div className="h-5 bg-gray-100 rounded w-16" />
         <div className="space-y-1.5">
@@ -175,8 +175,8 @@ function OrderRow({ order, isFirst, selected, onSelect, onOpenPanel, onApprove, 
     >
       {/* Desktop row */}
       <div
-        className="hidden sm:grid items-center gap-3 px-5 py-3.5 hover:bg-[rgba(52,84,87,0.025)] transition-colors duration-150 cursor-pointer"
-        style={{ gridTemplateColumns: '28px 88px 1fr 96px 52px 90px 130px 68px' }}
+        className="admin-order-row hidden xl:grid items-center gap-3 px-5 py-4 cursor-pointer"
+        style={{ gridTemplateColumns: '22px 74px minmax(130px, 1fr) minmax(105px, .65fr) 44px minmax(85px, .4fr) 142px 70px' }}
         onClick={onOpenPanel}
       >
         {/* Checkbox */}
@@ -192,7 +192,7 @@ function OrderRow({ order, isFirst, selected, onSelect, onOpenPanel, onApprove, 
 
         {/* Short ID */}
         <span
-          className="font-mono text-[11px] text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded select-all"
+          className="admin-order-id select-all"
           onClick={e => e.stopPropagation()}
           title={order.id}
         >
@@ -200,14 +200,16 @@ function OrderRow({ order, isFirst, selected, onSelect, onOpenPanel, onApprove, 
         </span>
 
         {/* Customer */}
-        <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-gray-800 truncate flex items-center gap-1.5">
-            {order.customer_name}
-            {isPremium && <span title="Pedido premium" style={{ color: '#C8A86B', fontSize: '8px' }}>●</span>}
-          </p>
-          <p className="text-[11px] text-gray-400 truncate">{order.customer_email ?? order.customer_phone}</p>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="admin-order-avatar" aria-hidden="true">{initials(order.customer_name)}</span>
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold text-gray-800 truncate flex items-center gap-1.5">
+              {order.customer_name}
+              {isPremium && <span title="Pedido premium" style={{ color: '#C8A86B', fontSize: '8px' }}>●</span>}
+            </p>
+            <p className="text-[11px] text-[#657570] truncate">{order.customer_email ?? order.customer_phone}</p>
+          </div>
         </div>
-
         {/* Destino */}
         <span className="text-[12px] text-gray-500 truncate">
           {order.delivery_method === 'pickup'
@@ -246,7 +248,7 @@ function OrderRow({ order, isFirst, selected, onSelect, onOpenPanel, onApprove, 
 
       {/* Hover actions overlay — desktop only */}
       <div
-        className="hidden sm:flex absolute right-0 top-0 bottom-0 items-center gap-1.5 pr-4 pl-14 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none group-hover:pointer-events-auto"
+        className="hidden xl:flex absolute right-0 top-0 bottom-0 items-center gap-1.5 pr-4 pl-14 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto"
         style={{ background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.97) 48px)' }}
         onClick={e => e.stopPropagation()}
       >
@@ -295,8 +297,10 @@ function OrderRow({ order, isFirst, selected, onSelect, onOpenPanel, onApprove, 
       </div>
 
       {/* Mobile row */}
+      <div className="xl:hidden flex items-center pl-4">
+        <input type="checkbox" checked={selected} onChange={onSelect} aria-label={`Seleccionar pedido ${toShortId(order.id)}`} className="w-4 h-4 shrink-0 accent-[#345457]" />
       <button
-        className="sm:hidden w-full text-left flex items-center gap-3 px-4 py-3.5 hover:bg-[rgba(52,84,87,0.02)] active:bg-[rgba(52,84,87,0.05)] transition-colors"
+        className="w-full min-w-0 text-left flex items-center gap-3 px-4 py-3.5 hover:bg-[rgba(52,84,87,0.02)] active:bg-[rgba(52,84,87,0.05)] transition-colors"
         onClick={onOpenPanel}
       >
         <div
@@ -329,6 +333,7 @@ function OrderRow({ order, isFirst, selected, onSelect, onOpenPanel, onApprove, 
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </button>
+      </div>
     </div>
   );
 }
@@ -357,9 +362,9 @@ function SidePanel({ order, onClose, onApprove, onShip, onReject, updatingId }: 
   return (
     <>
       {/* Header */}
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
+      <div className="admin-drawer-header flex items-center justify-between shrink-0">
         <div>
-          <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">
+          <p className="admin-drawer-title">
             Pedido #{toShortId(order.id)}
           </p>
           <p className="text-[13px] text-gray-500 mt-0.5">{formatRelative(order.created_at)}</p>
@@ -375,7 +380,7 @@ function SidePanel({ order, onClose, onApprove, onShip, onReject, updatingId }: 
             🖨
           </a>
           <button
-            onClick={onClose}
+            onClick={onClose} aria-label="Cerrar detalle del pedido"
             className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all duration-200"
           >
             ✕
@@ -384,7 +389,7 @@ function SidePanel({ order, onClose, onApprove, onShip, onReject, updatingId }: 
       </div>
 
       {/* Status bar */}
-      <div className="px-5 py-3 border-b border-gray-100 flex items-center gap-2 flex-wrap shrink-0">
+      <div className="admin-drawer-status flex items-center gap-2 flex-wrap shrink-0">
         <StatusBadge status={order.status} shipped={order.shipped} />
         {canApprove && (
           <button
@@ -423,10 +428,10 @@ function SidePanel({ order, onClose, onApprove, onShip, onReject, updatingId }: 
       )}
 
       {/* Scrollable body */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-6">
+      <div className="admin-drawer-body admin-order-details flex-1 overflow-y-auto space-y-4">
         {/* Customer */}
         <div>
-          <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-2">Cliente</p>
+          <p className="admin-detail-label">Cliente</p>
           <p className="text-[14px] font-semibold text-gray-800">{order.customer_name}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {order.customer_email && (
@@ -461,7 +466,7 @@ function SidePanel({ order, onClose, onApprove, onShip, onReject, updatingId }: 
 
         {/* Shipping */}
         <div>
-          <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-2">
+          <p className="admin-detail-label">
             {order.delivery_method === 'pickup' ? 'Retiro' : order.delivery_method === 'cash' ? 'Entrega (efectivo)' : 'Envío'}
           </p>
           {order.delivery_method === 'pickup' ? (
@@ -488,7 +493,7 @@ function SidePanel({ order, onClose, onApprove, onShip, onReject, updatingId }: 
 
         {/* Items */}
         <div>
-          <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-2">
+          <p className="admin-detail-label">
             Items ({itemCount} {itemCount === 1 ? 'libro' : 'libros'})
           </p>
           <div className="space-y-2.5">
@@ -517,7 +522,7 @@ function SidePanel({ order, onClose, onApprove, onShip, onReject, updatingId }: 
       </div>
 
       {/* Footer actions */}
-      <div className="px-5 py-4 border-t border-gray-100 space-y-2 shrink-0">
+      <div className="admin-drawer-footer space-y-2 shrink-0">
         {canApprove && (
           <div className="flex gap-2">
             <button
@@ -662,14 +667,14 @@ function EmptyState({ dispatchOnly, search, hasFilters, onClearFilters, onClearS
   }
 
   return (
-    <div className="py-16 flex flex-col items-center gap-3">
+    <div className="admin-empty-state">
       <div
-        className="w-12 h-12 rounded-full flex items-center justify-center text-xl"
+        className="admin-empty-icon"
         style={{ backgroundColor: 'rgba(52,84,87,0.06)' }}
       >
         {icon}
       </div>
-      <p className="text-sm font-semibold text-gray-600">{heading}</p>
+      <h2>{heading}</h2>
       <p className="text-xs text-gray-400 text-center max-w-xs">{sub}</p>
       {action}
     </div>
@@ -849,36 +854,32 @@ export function OrdersPanel({ initialDispatchOnly, stats }: { initialDispatchOnl
   const pillInactive = `${pillBase} bg-white text-gray-500 border-gray-200 hover:border-[#345457]/40 hover:text-[#345457]`;
 
   return (
-    <div className="space-y-5">
+    <div className="admin-management space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="admin-management-header">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: '#345457', fontFamily: 'var(--font-playfair)' }}>
+          <h1 className="admin-management-title" style={{ color: '#345457', fontFamily: 'var(--font-playfair)' }}>
             Pedidos
           </h1>
-          <p className="text-[13px] mt-0.5" style={{ color: '#9AA6A4' }}>
-            <span style={{ color: '#345457', fontWeight: 600 }}>{stats.total}</span> total
-            {stats.pending > 0 && (
-              <> · <span className="font-semibold text-amber-600">{stats.pending} pendiente{stats.pending !== 1 ? 's' : ''}</span></>
-            )}
-            {stats.dispatchPending > 0 && (
-              <> · <span className="font-semibold" style={{ color: '#345457' }}>{stats.dispatchPending} por despachar</span></>
-            )}
-            {stats.revenueToday > 0 && (
-              <> · <span className="font-medium">{formatPrice(stats.revenueToday)} hoy</span></>
-            )}
-          </p>
         </div>
         <button
           onClick={() => exportToCSV(orders, `pedidos-${new Date().toISOString().slice(0, 10)}.csv`)}
           disabled={orders.length === 0}
-          className="px-3 py-2 rounded-xl text-[13px] font-medium border border-gray-200 text-gray-500 hover:border-[#345457] hover:text-[#345457] transition-all duration-200 disabled:opacity-40"
+          className="admin-secondary-action disabled:opacity-40"
         >
           Exportar CSV
         </button>
       </div>
 
-      {/* Search bar */}
+      <div className="admin-order-metrics">
+        <div className="admin-summary-card"><span>Pedidos totales</span><strong>{stats.total}</strong></div>
+        <div className="admin-summary-card" data-warning={stats.pending > 0 || undefined}><span>Pagos pendientes</span><strong>{stats.pending}</strong></div>
+        <button type="button" onClick={() => { setDispatchOnly(true); setStatusFilter(''); }} className="admin-summary-card"><span>Por despachar</span><strong>{stats.dispatchPending}</strong></button>
+        <div className="admin-summary-card"><span>Facturación de hoy</span><strong>{formatPrice(stats.revenueToday)}</strong></div>
+      </div>
+
+      <div className="admin-toolbar admin-orders-toolbar">
+        {/* Search bar */}
       <div className="relative">
         <svg
           className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -891,7 +892,7 @@ export function OrdersPanel({ initialDispatchOnly, stats }: { initialDispatchOnl
           ref={searchRef}
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="Buscar por cliente, email, libro…"
+          placeholder="Buscar por cliente, email, libro…" aria-label="Buscar pedidos"
           className="w-full h-11 pl-10 pr-14 rounded-xl border text-[14px] text-gray-700 placeholder-gray-400 outline-none transition-all duration-200 bg-white"
           style={{
             borderColor: searchFocused ? '#345457' : '#E5E7EB',
@@ -971,6 +972,8 @@ export function OrdersPanel({ initialDispatchOnly, stats }: { initialDispatchOnl
         )}
       </div>
 
+      </div>
+
       {/* Active search chip */}
       {debouncedSearch && !loading && (
         <div className="flex items-center gap-2">
@@ -982,16 +985,16 @@ export function OrdersPanel({ initialDispatchOnly, stats }: { initialDispatchOnl
       )}
 
       {/* Orders card */}
-      <div className="rounded-2xl bg-white overflow-hidden" style={{ boxShadow: '0 4px 20px rgba(52,84,87,0.06)' }}>
+      <div className="admin-list-panel">
         {/* Table header — desktop only, shown when not loading */}
         {!loading && orders.length > 0 && (
           <div
-            className="hidden sm:grid items-center gap-3 px-5 py-3 border-b border-gray-100"
+            className="admin-list-heading hidden xl:grid items-center gap-3 px-5 py-3 border-b border-gray-100"
             style={{
-              gridTemplateColumns: '28px 88px 1fr 96px 52px 90px 130px 68px',
+              gridTemplateColumns: '22px 74px minmax(130px, 1fr) minmax(105px, .65fr) 44px minmax(85px, .4fr) 142px 70px',
               fontSize: '10px',
               fontWeight: 600,
-              color: '#9AA6A4',
+              color: '#526961',
               textTransform: 'uppercase',
               letterSpacing: '0.06em',
             }}
@@ -1061,9 +1064,9 @@ export function OrdersPanel({ initialDispatchOnly, stats }: { initialDispatchOnl
 
       {/* Side panel backdrop */}
       <div
-        className="fixed inset-0 z-40 transition-opacity duration-200 print:hidden"
+        className="admin-modal-backdrop fixed inset-0 z-40 transition-opacity duration-200 print:hidden"
         style={{
-          background: 'rgba(0,0,0,0.08)',
+          background: 'rgba(22,42,43,0.40)',
           opacity: panelOrderId ? 1 : 0,
           pointerEvents: panelOrderId ? 'auto' : 'none',
         }}
@@ -1072,7 +1075,7 @@ export function OrdersPanel({ initialDispatchOnly, stats }: { initialDispatchOnl
 
       {/* Side panel */}
       <div
-        className="fixed right-0 top-0 bottom-0 z-50 w-full sm:max-w-[480px] bg-white flex flex-col transition-transform duration-[250ms] ease-out print:hidden"
+        className="admin-drawer fixed right-0 top-0 bottom-0 z-50 w-full sm:max-w-[540px] flex flex-col transition-transform duration-[250ms] ease-out print:hidden" role={panelOrderId ? 'dialog' : undefined} aria-modal={panelOrderId ? true : undefined} aria-label="Detalle del pedido" aria-hidden={!panelOrderId} inert={!panelOrderId}
         style={{
           transform: panelOrderId ? 'translateX(0)' : 'translateX(100%)',
           boxShadow: '-8px 0 32px rgba(0,0,0,0.10)',

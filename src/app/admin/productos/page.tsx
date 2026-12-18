@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import { AdminDeleteModal } from '@/components/admin/AdminDeleteModal';
 import { useAdminProducts, type AdminProduct, type ProductsPageStats } from '@/contexts/AdminProductsContext';
 import { CATEGORY_NAMES as CATEGORIES } from '@/lib/categories';
 
@@ -42,29 +43,6 @@ function SkeletonRow() {
       <div className="h-3 bg-gray-200 rounded w-16" />
       <div className="h-5 bg-gray-100 rounded-full w-16" />
       <div className="h-5 bg-gray-100 rounded-full w-20" />
-    </div>
-  );
-}
-
-// ─── Delete confirm modal ───────────────────────────────────────────────────────
-// Es un modal centrado (fixed, fuera del contenedor con overflow-hidden de la lista)
-// en vez de un popover anclado al botón: anclado, el overflow-hidden de la card que
-// redondea la lista lo recortaba y quedaba invisible.
-function DeleteConfirmModal({ title, onConfirm, onCancel }: { title: string; onConfirm: () => void; onCancel: () => void }) {
-  // El Escape ya lo maneja el atajo de teclado global de la página (setDeleteConfirmId(null)).
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" style={{ background: 'rgba(28,43,44,0.35)' }} onMouseDown={onCancel}>
-      <div
-        onMouseDown={e => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl"
-        style={{ boxShadow: '0 20px 48px rgba(0,0,0,0.25)' }}
-      >
-        <p className="text-sm text-gray-700 mb-4">¿Eliminar <span className="font-semibold">"{title}"</span>? Esta acción no se puede deshacer.</p>
-        <div className="flex gap-2">
-          <button onClick={onCancel} className="flex-1 py-1.5 rounded-lg text-sm text-gray-500 border border-gray-200 hover:border-gray-300 transition-colors">Cancelar</button>
-          <button onClick={onConfirm} className="flex-1 py-1.5 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90" style={{ background: '#B85C5C' }}>Eliminar</button>
-        </div>
-      </div>
     </div>
   );
 }
@@ -111,15 +89,15 @@ function ProductRow({ book, now, selected, onSelect, editingStockId, onStockClic
 
   return (
     <div
-      className="group/row relative flex items-center gap-3 px-4 py-2.5 border-t border-gray-100 hover:bg-[#F7F6F2] transition-colors duration-150"
-      style={{ borderLeft: `3px solid ${leftBorderColor}` }}
+      className="admin-list-row admin-product-row group/row"
+      data-selected={selected || undefined} style={{ borderLeft: `3px solid ${leftBorderColor}` }}
     >
       {/* Checkbox */}
       <input type="checkbox" checked={selected} onChange={() => onSelect(book.id)}
         className="w-4 h-4 shrink-0 rounded cursor-pointer accent-[#345457]" />
 
       {/* Cover */}
-      <div className="w-10 h-14 rounded-lg overflow-hidden bg-gray-100 shrink-0">
+      <div className="admin-product-cover">
         {book.cover_url
           ? <img src={book.cover_url} alt="" className="w-full h-full object-cover" />
           : <div className="w-full h-full flex items-center justify-center text-gray-300 text-lg">📚</div>
@@ -129,7 +107,7 @@ function ProductRow({ book, now, selected, onSelect, editingStockId, onStockClic
       {/* Title / author / publisher */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-sm font-semibold text-gray-800 truncate">{book.title}</span>
+          <span className="admin-list-name">{book.title}</span>
           {book.featured && (
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0" style={{ background: 'rgba(200,168,107,0.18)', color: '#9A7840' }}>★ Dest.</span>
           )}
@@ -140,7 +118,7 @@ function ProductRow({ book, now, selected, onSelect, editingStockId, onStockClic
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase bg-gray-200 text-gray-500 shrink-0">Borrador</span>
           )}
         </div>
-        <p className="text-[11px] text-gray-400 truncate mt-0.5">
+        <p className="admin-list-meta">
           {book.author_name}
           {book.publisher && <> · {book.publisher}</>}
           {book.category && <> · {book.category}</>}
@@ -149,7 +127,7 @@ function ProductRow({ book, now, selected, onSelect, editingStockId, onStockClic
       </div>
 
       {/* Price */}
-      <span className="text-sm font-bold shrink-0" style={{ color: urgent ? '#B85C5C' : isPremium ? GOLD : BRAND }}>
+      <span className="admin-list-price" style={{ color: urgent ? '#B85C5C' : isPremium ? GOLD : BRAND }}>
         {fmtPrice(book.price)}
         {book.promotional_price && (
           <span className="block text-[10px] line-through text-gray-400 font-normal">{fmtPrice(book.price)}</span>
@@ -164,33 +142,23 @@ function ProductRow({ book, now, selected, onSelect, editingStockId, onStockClic
         }
       </div>
 
-      {/* Mobile: always-visible edit link */}
-      <Link href={`/admin/productos/${book.id}/editar`}
-        className="sm:hidden shrink-0 w-9 h-9 flex items-center justify-center rounded-lg transition-colors active:bg-gray-100"
-        style={{ color: BRAND }}
-        aria-label="Editar">
-        ✏
-      </Link>
-
-      {/* Desktop: hover actions */}
-      <div className="hidden sm:flex absolute right-0 top-0 bottom-0 items-center pr-3 gap-1 opacity-0 group-hover/row:opacity-100 transition-opacity duration-150"
-        style={{ background: 'linear-gradient(to right, transparent, #F7F6F2 40px, #F7F6F2)' }}>
+      <div className="admin-row-actions">
         <Link href={`/admin/productos/${book.id}/editar`}
-          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-colors hover:bg-white"
-          style={{ color: BRAND }}>✏ Editar</Link>
+          className="admin-row-action"
+          style={{ color: BRAND }}>Editar</Link>
         <button onClick={() => onFeaturedToggle(book.id, !book.featured)}
           disabled={updatingId === book.id}
-          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg hover:bg-white transition-colors disabled:opacity-40"
-          style={{ color: book.featured ? '#9A7840' : '#9AA6A4' }}>
+          className="admin-row-action disabled:opacity-40"
+          style={{ color: book.featured ? '#9A7840' : '#62736C' }}>
           {book.featured ? '★ Quitar dest.' : '☆ Destacar'}
         </button>
         <button onClick={() => onDuplicate(book.id)}
-          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg hover:bg-white transition-colors text-gray-400">
-          📋 Dupl.
+          className="admin-row-action">
+          Duplicar
         </button>
         <button onClick={() => onDeleteRequest(book.id)}
-          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg hover:bg-white transition-colors" style={{ color: '#B85C5C' }}>
-          🗑
+          className="admin-row-action admin-row-danger" aria-label="Eliminar producto" style={{ color: '#B85C5C' }}>
+          Eliminar
         </button>
       </div>
     </div>
@@ -220,22 +188,22 @@ function BulkToolbar({ count, onFeature, onDraft, onPublish, onDelete, onExport,
 // ─── Empty state ───────────────────────────────────────────────────────────────
 function EmptyState({ type }: { type: 'none' | 'search' | 'filter' }) {
   if (type === 'none') return (
-    <div className="flex flex-col items-center justify-center py-20 gap-4">
-      <span className="text-5xl">📚</span>
-      <p className="text-gray-500 font-medium">Todavía no hay productos</p>
-      <Link href="/admin/productos/nuevo" className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white" style={{ background: BRAND }}>+ Crear el primero</Link>
+    <div className="admin-empty-state">
+      <span className="admin-empty-icon">📚</span>
+      <h2>Todavía no hay productos</h2>
+      <Link href="/admin/productos/nuevo" className="admin-primary-action">+ Crear el primero</Link>
     </div>
   );
   if (type === 'search') return (
-    <div className="flex flex-col items-center justify-center py-20 gap-2">
-      <span className="text-4xl">🔍</span>
+    <div className="admin-empty-state">
+      <span className="admin-empty-icon">🔍</span>
       <p className="text-gray-500 font-medium">Sin resultados para esa búsqueda</p>
       <p className="text-[13px] text-gray-400">Probá con otro título, autor, ISBN o editorial</p>
     </div>
   );
   return (
-    <div className="flex flex-col items-center justify-center py-20 gap-2">
-      <span className="text-4xl">⚗️</span>
+    <div className="admin-empty-state">
+      <span className="admin-empty-icon">⌕</span>
       <p className="text-gray-500 font-medium">Ningún producto coincide con los filtros</p>
       <p className="text-[13px] text-gray-400">Ajustá o limpiá los filtros para ver más</p>
     </div>
@@ -403,47 +371,47 @@ export default function AdminProductosPage() {
   const setDraftFilter = () => { setStatusFilter(f => f === 'draft' ? '' : 'draft'); };
 
   return (
-    <div>
+    <div className="admin-management">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-3 mb-5">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
+      <div className="admin-management-heading">
+        <div className="admin-management-header">
           <div>
-            <h1 className="text-2xl font-bold" style={{ color: BRAND, fontFamily: 'var(--font-playfair)' }}>Productos</h1>
+            <h1 className="admin-management-title" style={{ color: BRAND, fontFamily: 'var(--font-playfair)' }}>Productos</h1>
             {stats && (
-              <div className="flex items-center gap-3 mt-1 flex-wrap">
+              <div className="admin-count-filters">
                 <button onClick={() => { setStatusFilter(''); setStockFilter(''); setIsNewFilter(undefined); }} className="text-[12px] text-gray-500 hover:text-gray-700 transition-colors">{stats.total} total</button>
                 <span className="text-gray-200">·</span>
-                <button onClick={() => setStatusFilter(f => f === 'published' ? '' : 'published')} className="text-[12px] transition-colors" style={{ color: statusFilter === 'published' ? BRAND : '#9AA6A4' }}>{stats.published} publicados</button>
+                <button onClick={() => setStatusFilter(f => f === 'published' ? '' : 'published')} className="text-[12px] transition-colors" style={{ color: statusFilter === 'published' ? BRAND : '#62736C' }}>{stats.published} publicados</button>
                 <span className="text-gray-200">·</span>
-                <button onClick={setStockOut} className="text-[12px] transition-colors" style={{ color: stockFilter === 'out' ? '#B85C5C' : '#9AA6A4' }}>{stats.outOfStock} sin stock</button>
+                <button onClick={setStockOut} className="text-[12px] transition-colors" style={{ color: stockFilter === 'out' ? '#B85C5C' : '#62736C' }}>{stats.outOfStock} sin stock</button>
                 <span className="text-gray-200">·</span>
-                <button onClick={setNewProducts} className="text-[12px] transition-colors" style={{ color: isNewFilter ? BRAND : '#9AA6A4' }}>{stats.newProducts} novedades</button>
+                <button onClick={setNewProducts} className="text-[12px] transition-colors" style={{ color: isNewFilter ? BRAND : '#62736C' }}>{stats.newProducts} novedades</button>
                 {stats.drafts > 0 && <>
                   <span className="text-gray-200">·</span>
-                  <button onClick={setDraftFilter} className="text-[12px] transition-colors" style={{ color: statusFilter === 'draft' ? '#9AA6A4' : '#9AA6A4' }}>{stats.drafts} borradores</button>
+                  <button onClick={setDraftFilter} className="text-[12px] transition-colors" style={{ color: statusFilter === 'draft' ? BRAND : '#62736C' }}>{stats.drafts} borradores</button>
                 </>}
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <button onClick={() => exportCSV(products)} className="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 border border-gray-200 hover:border-gray-300 hover:text-gray-800 transition-colors">
+          <div className="admin-header-actions">
+            <button onClick={() => exportCSV(products)} className="admin-secondary-action">
               ↓ Exportar
             </button>
-            <Link href="/admin/productos/nuevo" className="px-5 py-2 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity" style={{ background: BRAND }}>
+            <Link href="/admin/productos/nuevo" className="admin-primary-action">
               + Nuevo producto
             </Link>
           </div>
         </div>
 
         {/* ── Search + filters ─────────────────────────────────────────────── */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="admin-toolbar">
           <div className="relative flex-1 min-w-[200px]">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
             <input
               ref={searchRef}
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Buscar por título, autor, ISBN, editorial, SKU… (⌘K)"
+              placeholder="Buscar por título, autor, ISBN, editorial, SKU… (⌘K)" aria-label="Buscar productos"
               className="w-full pl-9 pr-9 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:border-[#345457] focus:shadow-[0_0_0_3px_rgba(52,84,87,0.08)] transition-all bg-white"
             />
             {search && (
@@ -485,14 +453,14 @@ export default function AdminProductosPage() {
       </div>
 
       {/* ── List ───────────────────────────────────────────────────────────── */}
-      <div className="rounded-2xl bg-white overflow-hidden" style={{ boxShadow: '0 4px 20px rgba(52,84,87,0.06)' }}>
+      <div className="admin-list-panel">
         {/* Select all header */}
         {products.length > 0 && !loading && (
-          <div className="flex items-center gap-3 px-4 py-2 border-b border-gray-100 bg-gray-50/60">
+          <div className="admin-list-heading">
             <input type="checkbox" className="w-4 h-4 rounded accent-[#345457] cursor-pointer"
               checked={selectedIds.size === products.length && products.length > 0}
               onChange={toggleSelectAll} />
-            <span className="text-[11px] text-gray-400 font-medium">
+            <span className="text-xs text-[#62736c] font-medium">
               {debouncedSearch || hasFilters
                 ? `${products.length} de ${total} resultado${total !== 1 ? 's' : ''}`
                 : `${total} producto${total !== 1 ? 's' : ''}`}
@@ -553,8 +521,8 @@ export default function AdminProductosPage() {
         const target = products.find(p => p.id === deleteConfirmId);
         if (!target) return null;
         return (
-          <DeleteConfirmModal
-            title={target.title}
+          <AdminDeleteModal
+            title="Eliminar producto" description={`¿Eliminar “${target.title}”? Esta acción no se puede deshacer.`}
             onConfirm={() => handleDeleteConfirm(target.id)}
             onCancel={() => setDeleteConfirmId(null)}
           />
