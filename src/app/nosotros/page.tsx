@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import { InfoPage } from '@/components/InfoPage';
+
+export const metadata: Metadata = {
+  title: "Nosotros",
+  description: "Conocé Marli Libros, una librería online argentina con libros, juegos didácticos, tarot y más.",
+  alternates: { canonical: '/nosotros' },
+};
 
 export default function NosotrosPage() {
   return (

@@ -46,6 +46,12 @@ export async function validateCoupon(rawCode: string, subtotal: number): Promise
 }
 
 export async function registerCouponUsage(code: string) {
+  // Incremento atómico en la base (ver supabase/security_hardening.sql). Si la función
+  // todavía no existe, cae al método anterior (leer y sumar).
+  const { error: rpcError } = await supabaseAdmin.rpc('redeem_coupon', { p_code: code });
+  if (!rpcError) return;
+  console.error('redeem_coupon no disponible, usando fallback', rpcError.message);
+
   const { data: coupon } = await supabaseAdmin
     .from('coupons')
     .select('used_count')

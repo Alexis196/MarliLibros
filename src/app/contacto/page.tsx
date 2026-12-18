@@ -1,8 +1,15 @@
+import type { Metadata } from 'next';
 import { InfoPage } from '@/components/InfoPage';
 
 // TODO: completar con los datos reales de contacto del negocio.
 const CONTACT_EMAIL = '';
 const CONTACT_PHONE = '';
+
+export const metadata: Metadata = {
+  title: "Contacto",
+  description: "Escribinos por WhatsApp o Instagram para consultas sobre pedidos y productos.",
+  alternates: { canonical: '/contacto' },
+};
 
 export default function ContactoPage() {
   return (

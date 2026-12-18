@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { mpPayment } from '@/lib/mercadopago';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { finalizeApprovedOrder } from '@/lib/order-fulfillment';
+import { verifyWebhookSignature, paymentMatchesOrder } from '@/lib/mp-verify';
 
 const STATUS_MAP: Record<string, string> = {
   approved: 'approved',
@@ -28,12 +29,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
+    if (!verifyWebhookSignature(req, paymentId)) {
+      return NextResponse.json({ error: 'Firma inválida.' }, { status: 401 });
+    }
+
     // Nunca confiamos en el payload de la notificación: volvemos a pedirle el pago a la API de Mercado Pago.
     const payment = await mpPayment.get({ id: paymentId });
     const orderId = payment.external_reference;
     if (!orderId) return NextResponse.json({ received: true });
 
-    const status = STATUS_MAP[payment.status ?? ''] ?? 'pending';
+    let status = STATUS_MAP[payment.status ?? ''] ?? 'pending';
+    if (status === 'approved' && !(await paymentMatchesOrder(payment, orderId))) {
+      console.error('Monto del pago no coincide con el pedido', orderId, payment.id);
+      status = 'pending';
+    }
 
     await supabaseAdmin
       .from('orders')

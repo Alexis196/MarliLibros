@@ -6,10 +6,9 @@ import type { Book } from '@/components/BookCard';
 
 const TTL = 5 * 60 * 1000;
 
-// Solo las columnas que BookCard / la página de detalle realmente leen (evita traer
-// cost_price, isbn, sku, tags, etc. — columnas de gestión que no se usan en la tienda).
-const BOOK_COLUMNS =
-  'id, title, author_name, category, price, promotional_price, status, description, cover_url, new_until, rating, pages, year, featured, stock';
+import { BOOK_COLUMNS, queryCatalog, type CatalogFilters } from '@/lib/catalog-query';
+
+export type BookReview = { id: string; reviewer_name: string; rating: number; comment: string | null; created_at: string };
 
 type Cached<T> = { data: T; fetchedAt: number };
 
@@ -31,6 +30,14 @@ type BooksContextValue = {
   getRelatedBooks: (category: string, excludeId: string) => Promise<Book[]>;
   /** Fetch all books for an author (cache-first). */
   getBooksByAuthor: (authorName: string) => Promise<Book[]>;
+  /** Una página del catálogo con filtros/orden (misma consulta que usa el servidor). */
+  searchBooks: (filters: CatalogFilters, from: number, to: number) => Promise<{ books: Book[]; total: number }>;
+  /** Stock actual (sin cache) de varios libros: lo usa el carrito antes de dejar sumar cantidad. */
+  getStock: (ids: string[]) => Promise<Record<string, number | null>>;
+  /** Reseñas de un libro (sin cache: se vuelve a pedir después de publicar una). */
+  getReviews: (bookId: string) => Promise<BookReview[]>;
+  /** Guarda en cache libros que el servidor ya trajo, para que otras pantallas no los vuelvan a pedir. */
+  seedBooks: (books: Book[]) => void;
   /** Manually update a cached book (e.g., after a stock change). */
   invalidateBook: (id: string) => void;
 };
@@ -105,6 +112,39 @@ export function BooksProvider({ children }: { children: ReactNode }) {
     return books;
   }, []);
 
+  const searchBooks = useCallback(async (filters: CatalogFilters, from: number, to: number) => {
+    let result: { books: Book[]; total: number };
+    try {
+      result = await queryCatalog(filters, from, to);
+    } catch (err) {
+      console.error('searchBooks', err);
+      return { books: [], total: 0 };
+    }
+    for (const bk of result.books) singleCache.set(bk.id, { data: bk, fetchedAt: Date.now() });
+    return result;
+  }, []);
+
+  const getStock = useCallback(async (ids: string[]) => {
+    if (ids.length === 0) return {};
+    const { data } = await supabase.from('books').select('id, stock').in('id', ids);
+    return Object.fromEntries((data ?? []).map(r => [r.id as string, r.stock as number | null]));
+  }, []);
+
+  const getReviews = useCallback(async (bookId: string): Promise<BookReview[]> => {
+    const { data } = await supabase
+      .from('reviews')
+      .select('id, reviewer_name, rating, comment, created_at')
+      .eq('book_id', bookId)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    return (data ?? []) as BookReview[];
+  }, []);
+
+  const seedBooks = useCallback((books: Book[]) => {
+    const now = Date.now();
+    for (const bk of books) if (isStale(singleCache.get(bk.id))) singleCache.set(bk.id, { data: bk, fetchedAt: now });
+  }, []);
+
   const invalidateBook = useCallback((id: string) => {
     singleCache.delete(id);
     // Also clear related/author caches since they may contain this book
@@ -113,7 +153,7 @@ export function BooksProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <BooksContext.Provider value={{ getBook, getBooks, getRelatedBooks, getBooksByAuthor, invalidateBook }}>
+    <BooksContext.Provider value={{ getBook, getBooks, getRelatedBooks, getBooksByAuthor, searchBooks, getStock, getReviews, seedBooks, invalidateBook }}>
       {children}
     </BooksContext.Provider>
   );

@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { escapeHtml as esc } from './escape-html';
 
 // Lazy: el constructor de Resend tira si la key falta, y a nivel de módulo eso
 // rompe el build entero (Next evalúa el módulo al recolectar page data).
@@ -41,8 +42,8 @@ export async function sendOrderConfirmationEmail(order: Order, items: OrderItem[
       item => `
         <tr>
           <td style="padding:10px 0;border-bottom:1px solid #E5E9E8;">
-            <p style="margin:0;font-weight:600;color:#1E3134;">${item.title}</p>
-            <p style="margin:2px 0 0;font-size:13px;color:#7A8C8A;">${item.author_name} · x${item.quantity}</p>
+            <p style="margin:0;font-weight:600;color:#1E3134;">${esc(item.title)}</p>
+            <p style="margin:2px 0 0;font-size:13px;color:#7A8C8A;">${esc(item.author_name)} · x${item.quantity}</p>
           </td>
           <td style="padding:10px 0;border-bottom:1px solid #E5E9E8;text-align:right;color:#345457;font-weight:600;">
             ${formatPrice(item.price * item.quantity)}
@@ -64,6 +65,7 @@ export async function sendOrderConfirmationEmail(order: Order, items: OrderItem[
         order.address_reference ? `Referencia: ${order.address_reference}` : '',
       ]
         .filter(Boolean)
+        .map(esc)
         .join('<br/>');
 
   const discountRow = discountAmount > 0
@@ -72,7 +74,7 @@ export async function sendOrderConfirmationEmail(order: Order, items: OrderItem[
         <td style="text-align:right;font-size:13px;color:#7A8C8A;padding-top:8px;">${formatPrice(subtotal)}</td>
       </tr>
       <tr>
-        <td style="font-size:13px;color:#C8A86B;padding-top:4px;">Cupón ${order.coupon_code ?? ''}</td>
+        <td style="font-size:13px;color:#C8A86B;padding-top:4px;">Cupón ${esc(order.coupon_code ?? '')}</td>
         <td style="text-align:right;font-size:13px;color:#C8A86B;padding-top:4px;">−${formatPrice(discountAmount)}</td>
       </tr>`
     : '';
@@ -90,7 +92,7 @@ export async function sendOrderConfirmationEmail(order: Order, items: OrderItem[
       </div>
       <div style="padding:32px;">
         <p style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#C8A86B;margin:0 0 8px;">✦ Compra confirmada</p>
-        <h2 style="color:#1E3134;font-size:22px;margin:0 0 16px;">¡Gracias por tu compra, ${order.customer_name}!</h2>
+        <h2 style="color:#1E3134;font-size:22px;margin:0 0 16px;">¡Gracias por tu compra, ${esc(order.customer_name)}!</h2>
         <p style="color:#5b6b69;font-size:14px;line-height:1.6;margin:0 0 24px;">
           Recibimos tu pago y ya estamos preparando tu pedido. Te dejamos el resumen:
         </p>

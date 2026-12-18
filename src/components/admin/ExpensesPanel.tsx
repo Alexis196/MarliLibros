@@ -242,7 +242,7 @@ function ReceiptZone({ url, file, preview, uploading, dragOver, onFile, onRemove
           {file && <p className="text-[11px] text-gray-400">{(file.size / 1024).toFixed(0)} KB</p>}
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {url && <a href={url} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium hover:underline" style={{ color: BRAND }}>Ver</a>}
+          {url && <a href={`/api/admin/receipts/view?f=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium hover:underline" style={{ color: BRAND }}>Ver</a>}
           <button type="button" onClick={onRemove} className="text-[11px] font-medium text-red-400 hover:text-red-600 transition-colors cursor-pointer">Quitar</button>
         </div>
       </div>

@@ -10,8 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "create-admin": "node --env-file=.env scripts/create-admin.js",
-    "promote-admin": "node --env-file=.env scripts/promote-admin.js"
+    "create-admin": "node --env-file=.env.local scripts/create-admin.js",
+    "promote-admin": "node --env-file=.env.local scripts/promote-admin.js"
   },
   "dependencies": {
     "@mercadopago/sdk-react": "^1.0.7",
@@ -19,12 +19,12 @@
     "@supabase/supabase-js": "^2.108.1",
     "heic-convert": "^2.1.0",
     "mercadopago": "^3.1.0",
-    "next": "16.2.9",
+    "next": "^16.5.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.9.0",
     "resend": "^6.14.0",
-    "sharp": "^0.34.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -32,7 +32,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

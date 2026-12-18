@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin-auth';
+import { revalidateCatalog } from '@/lib/revalidate-catalog';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 
 export type AuthorInput = {
@@ -56,6 +57,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No pudimos crear el autor.' }, { status: 500 });
     }
 
+    revalidateCatalog('authors');
     return NextResponse.json({ author: data });
   } catch (err) {
     console.error('admin create author error', err);

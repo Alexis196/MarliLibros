@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 import { effectivePrice } from '@/lib/pricing';
-import { supabase } from '@/lib/supabase';
+import { useBooks } from '@/contexts/BooksContext';
 
 export type CartItem = {
   bookId: string;
@@ -51,6 +51,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [liveStock, setLiveStock] = useState<LiveStock>({});
+  const { getStock } = useBooks();
 
   useEffect(() => {
     try {
@@ -72,19 +73,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // reconsultamos el stock real en vez de confiar en lo que tenía al agregarlo.
   const refreshStock = useCallback(() => {
     if (items.length === 0) return;
-    supabase
-      .from('books')
-      .select('id, stock')
-      .in('id', items.map(i => i.bookId))
-      .then(({ data }) => {
-        if (!data) return;
-        setLiveStock(prev => {
-          const next = { ...prev };
-          for (const b of data) next[b.id as string] = b.stock as number | null;
-          return next;
-        });
-      });
-  }, [items]);
+    getStock(items.map(i => i.bookId)).then(stock => {
+      setLiveStock(prev => ({ ...prev, ...stock }));
+    });
+  }, [items, getStock]);
 
   useEffect(() => {
     if (hydrated) refreshStock();

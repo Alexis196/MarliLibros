@@ -5,6 +5,7 @@ import { ClearCartOnMount } from '@/components/ClearCartOnMount';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { mpPayment } from '@/lib/mercadopago';
 import { finalizeApprovedOrder } from '@/lib/order-fulfillment';
+import { paymentMatchesOrder } from '@/lib/mp-verify';
 
 async function getOrder(orderId: string | undefined, paymentId: string | undefined) {
   if (!orderId) return null;
@@ -22,7 +23,7 @@ async function getOrder(orderId: string | undefined, paymentId: string | undefin
     if (data.status === 'pending' && paymentId) {
       try {
         const payment = await mpPayment.get({ id: paymentId });
-        if (payment.external_reference === orderId && payment.status === 'approved') {
+        if (payment.external_reference === orderId && payment.status === 'approved' && (await paymentMatchesOrder(payment, orderId))) {
           await supabaseAdmin
             .from('orders')
             .update({ status: 'approved', mp_payment_id: String(payment.id), mp_status_detail: payment.status_detail ?? null })

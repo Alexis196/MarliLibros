@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import { InfoPage } from '@/components/InfoPage';
+
+export const metadata: Metadata = {
+  title: "Términos y condiciones",
+  description: "Términos y condiciones de compra de Marli Libros.",
+  alternates: { canonical: '/terminos' },
+};
 
 export default function TerminosPage() {
   return (

@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import { InfoPage } from '@/components/InfoPage';
+
+export const metadata: Metadata = {
+  title: "Libro de quejas",
+  description: "Canal para presentar quejas o reclamos a Marli Libros.",
+  alternates: { canonical: '/libro-de-quejas' },
+};
 
 export default function LibroDeQuejasPage() {
   return (

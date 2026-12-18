@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rateLimit } from '@/lib/rate-limit';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { resolveOrder, type CartItemInput } from '@/lib/checkout-helpers';
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, 'cash', 5, 10 * 60_000);
+  if (limited) return limited;
   try {
     const { customer, items, couponCode } = (await req.json()) as {
       customer: { firstName: string; lastName: string; address: string; phone: string };

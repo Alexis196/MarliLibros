@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin-auth';
+import { revalidateCatalog } from '@/lib/revalidate-catalog';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import type { AuthorInput } from '../route';
 
@@ -39,6 +40,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       return NextResponse.json({ error: 'No pudimos actualizar el autor.' }, { status: 500 });
     }
 
+    revalidateCatalog('authors', 'books');
     return NextResponse.json({ author: data });
   } catch (err) {
     console.error('admin update author error', err);
@@ -55,5 +57,6 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   if (error) {
     return NextResponse.json({ error: 'No pudimos eliminar el autor.' }, { status: 500 });
   }
+  revalidateCatalog('authors', 'books');
   return NextResponse.json({ ok: true });
 }

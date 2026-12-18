@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin-auth';
+import { revalidateCatalog } from '@/lib/revalidate-catalog';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { sanitizeProductInput, type ProductInput } from '@/lib/product-input';
 
@@ -130,6 +131,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No pudimos crear el producto.' }, { status: 500 });
     }
 
+    revalidateCatalog('books');
     return NextResponse.json({ book: data });
   } catch (err) {
     console.error('admin create product error', err);

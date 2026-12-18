@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import { InfoPage } from '@/components/InfoPage';
+
+export const metadata: Metadata = {
+  title: "Envíos a todo el país",
+  description: "Cómo enviamos tus libros: tiempos, costos y retiro en persona.",
+  alternates: { canonical: '/envios' },
+};
 
 export default function EnviosPage() {
   return (

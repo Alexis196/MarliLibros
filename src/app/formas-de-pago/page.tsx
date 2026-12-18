@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import { InfoPage } from '@/components/InfoPage';
+
+export const metadata: Metadata = {
+  title: "Formas de pago",
+  description: "Pagá con tarjeta de crédito, débito o transferencia a través de Mercado Pago.",
+  alternates: { canonical: '/formas-de-pago' },
+};
 
 export default function FormasDePagoPage() {
   return (

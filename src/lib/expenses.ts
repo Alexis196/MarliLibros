@@ -50,9 +50,11 @@ export async function listExpenses(
 
   let query = supabaseAdmin.from('expenses').select('*', { count: 'exact' });
 
-  if (search) {
+  // Comas, paréntesis y comodines rompen la sintaxis del filtro or() de PostgREST
+  const safeSearch = search?.replace(/[,()%_*\\]/g, ' ').trim();
+  if (safeSearch) {
     query = query.or(
-      `description.ilike.%${search}%,supplier.ilike.%${search}%,category.ilike.%${search}%,invoice_number.ilike.%${search}%,notes.ilike.%${search}%`
+      `description.ilike.%${safeSearch}%,supplier.ilike.%${safeSearch}%,category.ilike.%${safeSearch}%,invoice_number.ilike.%${safeSearch}%,notes.ilike.%${safeSearch}%`
     );
   }
   if (category) query = query.eq('category', category);
@@ -64,7 +66,9 @@ export async function listExpenses(
 
   const validSorts = ['expense_date', 'amount', 'category', 'supplier', 'created_at'];
   const col = validSorts.includes(sort) ? sort : 'expense_date';
-  query = query.order(col, { ascending: order === 'asc' }).range(offset, offset + limit - 1);
+  const safeLimit  = Number.isFinite(limit)  ? Math.min(Math.max(Math.trunc(limit), 1), 100) : 40;
+  const safeOffset = Number.isFinite(offset) ? Math.max(Math.trunc(offset), 0) : 0;
+  query = query.order(col, { ascending: order === 'asc' }).range(safeOffset, safeOffset + safeLimit - 1);
 
   const { data, count } = await query;
   return { expenses: data ?? [], total: count ?? 0 };

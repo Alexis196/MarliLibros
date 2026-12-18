@@ -17,8 +17,10 @@ export async function ensureBookCoversBucket() {
 
 export async function ensureReceiptsBucket() {
   if (receiptsBucketEnsured) return;
+  // Privado: los comprobantes se ven solo con URLs firmadas (ver /api/admin/receipts/view).
   const { data: bucket } = await supabaseAdmin.storage.getBucket(RECEIPTS_BUCKET);
-  if (!bucket) await supabaseAdmin.storage.createBucket(RECEIPTS_BUCKET, { public: true });
+  if (!bucket) await supabaseAdmin.storage.createBucket(RECEIPTS_BUCKET, { public: false });
+  else if (bucket.public) await supabaseAdmin.storage.updateBucket(RECEIPTS_BUCKET, { public: false });
   receiptsBucketEnsured = true;
 }
 

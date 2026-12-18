@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import { requireAdmin } from '@/lib/admin-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { RECEIPTS_BUCKET, ensureReceiptsBucket } from '@/lib/storage';
+import { detectReceiptType } from '@/lib/file-signature';
 
 const MAX_SIZE     = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
@@ -27,21 +28,25 @@ export async function POST(req: NextRequest) {
 
     await ensureReceiptsBucket();
 
-    const ext  = file.type === 'application/pdf' ? 'pdf' : file.type.split('/')[1].replace('jpeg', 'jpg');
-    const path = `${randomUUID()}.${ext}`;
     const buf  = Buffer.from(await file.arrayBuffer());
+    // El tipo declarado por el navegador no es confiable: se verifica por los bytes reales.
+    const real = detectReceiptType(buf);
+    if (!real) {
+      return NextResponse.json({ error: 'El archivo no es un JPG, PNG, WebP o PDF válido.' }, { status: 400 });
+    }
+    const path = `${randomUUID()}.${real.ext}`;
 
     const { error } = await supabaseAdmin.storage
       .from(RECEIPTS_BUCKET)
-      .upload(path, buf, { contentType: file.type });
+      .upload(path, buf, { contentType: real.mime });
 
     if (error) {
       console.error('receipt upload error', error);
       return NextResponse.json({ error: 'No pudimos subir el comprobante.' }, { status: 500 });
     }
 
-    const { data } = supabaseAdmin.storage.from(RECEIPTS_BUCKET).getPublicUrl(path);
-    return NextResponse.json({ url: data.publicUrl });
+    // Se guarda solo el nombre del archivo; para verlo se pide una URL firmada.
+    return NextResponse.json({ url: path });
   } catch (err) {
     console.error('receipt upload error', err);
     return NextResponse.json({ error: 'Ocurrió un error al subir el comprobante.' }, { status: 500 });

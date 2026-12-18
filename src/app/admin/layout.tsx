@@ -1,8 +1,14 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getAdminUser } from '@/lib/supabase-server';
 import { getPendingDispatchCount } from '@/lib/admin-stats';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { AdminProviders } from '@/components/admin/AdminProviders';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Panel de administración' },
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getAdminUser();

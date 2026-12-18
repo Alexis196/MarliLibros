@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rateLimit } from '@/lib/rate-limit';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { mpPayment } from '@/lib/mercadopago';
 import { finalizeApprovedOrder } from '@/lib/order-fulfillment';
@@ -26,6 +27,8 @@ type CardFormData = {
 };
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, 'pay', 10, 10 * 60_000);
+  if (limited) return limited;
   try {
     const { customer, items, couponCode, formData } = (await req.json()) as {
       customer: {
@@ -86,7 +89,7 @@ export async function POST(req: NextRequest) {
 
     if (orderError || !order) {
       console.error('orders insert error', orderError);
-      return NextResponse.json({ error: `No pudimos crear el pedido: ${orderError?.message}` }, { status: 500 });
+      return NextResponse.json({ error: 'No pudimos crear el pedido.' }, { status: 500 });
     }
 
     const { error: itemsError } = await supabaseAdmin
@@ -95,7 +98,7 @@ export async function POST(req: NextRequest) {
 
     if (itemsError) {
       console.error('order_items insert error', itemsError);
-      return NextResponse.json({ error: `No pudimos guardar los items: ${itemsError.message}` }, { status: 500 });
+      return NextResponse.json({ error: 'No pudimos guardar los items del pedido.' }, { status: 500 });
     }
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;

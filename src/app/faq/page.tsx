@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import { InfoPage } from '@/components/InfoPage';
+import { jsonLd } from '@/lib/site';
 
 const FAQS = [
   {
@@ -23,9 +25,23 @@ const FAQS = [
   },
 ];
 
+export const metadata: Metadata = {
+  title: "Preguntas frecuentes",
+  description: "Respuestas sobre pedidos, medios de pago, envíos y devoluciones en Marli Libros.",
+  alternates: { canonical: '/faq' },
+};
+
+// Datos estructurados FAQPage: buscadores y asistentes de IA pueden citar estas respuestas.
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+
 export default function FaqPage() {
   return (
     <InfoPage title="Preguntas frecuentes">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }} />
       {FAQS.map(({ q, a }) => (
         <div key={q}>
           <h2>{q}</h2>

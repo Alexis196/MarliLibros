@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rateLimit } from '@/lib/rate-limit';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { mpPreference } from '@/lib/mercadopago';
 import { resolveOrder, buildDiscountedPreferenceItems, type CartItemInput } from '@/lib/checkout-helpers';
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, 'pref', 10, 10 * 60_000);
+  if (limited) return limited;
   try {
     const { customer, items, couponCode } = (await req.json()) as {
       customer: {

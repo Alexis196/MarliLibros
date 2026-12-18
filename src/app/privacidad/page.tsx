@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import { InfoPage } from '@/components/InfoPage';
+
+export const metadata: Metadata = {
+  title: "Política de privacidad",
+  description: "Cómo cuidamos y usamos tus datos personales en Marli Libros.",
+  alternates: { canonical: '/privacidad' },
+};
 
 export default function PrivacidadPage() {
   return (

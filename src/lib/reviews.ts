@@ -13,7 +13,10 @@ export async function submitReview(input: ReviewInput): Promise<SubmitReviewResu
   const reviewerName = input.reviewerName.trim();
   const comment = input.comment?.trim();
 
-  if (!input.bookId) return { success: false, message: 'Falta el libro.' };
+  if (typeof input.bookId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.bookId)) return { success: false, message: 'Falta el libro.' };
+  if (typeof input.reviewerName !== 'string' || (input.comment != null && typeof input.comment !== 'string')) return { success: false, message: 'Datos inválidos.' };
+  if (reviewerName.length > 60) return { success: false, message: 'El nombre es demasiado largo.' };
+  if (comment && comment.length > 1000) return { success: false, message: 'El comentario es demasiado largo (máx. 1000 caracteres).' };
   if (!reviewerName) return { success: false, message: 'Ingresá tu nombre.' };
   if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
     return { success: false, message: 'La calificación debe ser de 1 a 5.' };
