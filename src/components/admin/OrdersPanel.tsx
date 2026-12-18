@@ -561,6 +561,14 @@ function SidePanel({ order, onClose, onApprove, onShip, onReject, updatingId }: 
         >
           🖨 Imprimir etiqueta
         </a>
+        <a
+          href={`/admin/pedidos/${order.id}/factura`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="admin-secondary-action w-full"
+        >
+          Generar factura X
+        </a>
       </div>
     </>
   );

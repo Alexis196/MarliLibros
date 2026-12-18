@@ -17,7 +17,7 @@ export default async function EtiquetaEnvioPage({ params }: { params: Promise<{ 
         <Link href="/admin/pedidos" className="text-sm font-semibold" style={{ color: '#345457' }}>
           ← Volver a pedidos
         </Link>
-        <PrintLabelButton />
+        <div className="flex flex-wrap items-center justify-end gap-2"><Link href={`/admin/pedidos/${order.id}/factura`} className="admin-secondary-action">Factura X</Link><PrintLabelButton /></div>
       </div>
 
       <div

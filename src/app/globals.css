@@ -1927,3 +1927,86 @@ a:hover .admin-metric { border-color: #a6bab1; box-shadow: 0 5px 16px #28494b12;
   mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, transparent, black 7%, black 93%, transparent);
   mask-composite: intersect;
 }
+
+/* Printable sale document */
+.marli-invoice {
+  background: white;
+  color: #253835;
+  border: 1px solid #d8e0d7;
+  border-radius: 14px;
+  padding: clamp(16px, 3vw, 34px);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.marli-invoice-header {
+  display: grid;
+  grid-template-columns: 1fr minmax(130px, .9fr) 1fr;
+  align-items: start;
+  gap: 14px;
+  border-bottom: 2px solid #28494b;
+  padding-bottom: 18px;
+}
+.marli-invoice-brand p {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-weight: 650;
+  font-size: 1.95rem;
+  letter-spacing: .04em;
+  line-height: 1.1;
+  color: #28494b;
+}
+.marli-invoice-brand span { color: #647570; font-size: 14px; letter-spacing: .2em; }
+.marli-invoice-type { display: flex; align-items: center; flex-direction: column; text-align: center; gap: 6px; }
+.marli-invoice-letter {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #28494b;
+  color: #28494b;
+  font-size: 29px;
+  font-weight: 700;
+}
+.marli-invoice-type strong { font-size: 10px; line-height: 1.35; }
+.marli-invoice-reference { text-align: right; }
+.marli-invoice-reference h1 {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.55rem;
+  color: #28494b;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.marli-invoice-reference p { font-size: 12px; }
+.marli-invoice-details { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block: 20px 24px; }
+.marli-invoice-details section { border: 1px solid #d8e0d7; border-radius: 8px; padding: 13px; min-width: 0; }
+.marli-invoice h2 {
+  color: #28494b;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+.marli-invoice-details p { overflow-wrap: anywhere; margin-top: 3px; }
+.marli-invoice-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 440px; }
+.marli-invoice-table th, .marli-invoice-table td { padding: 9px 8px; border-bottom: 1px solid #d8e0d7; vertical-align: top; }
+.marli-invoice-table th { font-size: 11px; font-weight: 650; background: #edf1e9; color: #28494b; }
+.marli-invoice-table th:first-child { text-align: left; }
+.marli-invoice-table td strong { font-weight: 600; overflow-wrap: anywhere; }
+.marli-invoice-table td small { display: block; color: #657570; font-size: 11px; }
+.marli-invoice-totals { margin: 18px 0 22px auto; max-width: 320px; }
+.marli-invoice-totals > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-block: 5px; }
+.marli-invoice-totals > div > :last-child { flex-shrink: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.marli-invoice-totals .marli-invoice-total { color: #28494b; border-top: 2px solid #28494b; padding-block: 12px; margin-top: 6px; font-size: 1.12rem; }
+.marli-invoice-footer { border-top: 1px solid #d8e0d7; padding-top: 12px; text-align: center; font-size: 11px; color: #657570; }
+.marli-invoice-footer p:last-child { overflow-wrap: anywhere; }
+@media screen and (max-width: 540px) {
+  .marli-invoice-header { grid-template-columns: 1fr 1fr; }
+  .marli-invoice-type { grid-column: 1 / -1; grid-row: 1; }
+  .marli-invoice-details { grid-template-columns: 1fr; gap: 10px; }
+}
+@media print {
+  .marli-invoice { padding: 0; border: 0; border-radius: 0; font-size: 11px; }
+  .marli-invoice-header, .marli-invoice-details, .marli-invoice-totals, .marli-invoice-footer { break-inside: avoid; }
+  .marli-invoice-table { min-width: 0; }
+  .marli-invoice-table thead { display: table-header-group; }
+  .marli-invoice-table tr { break-inside: avoid; }
+}

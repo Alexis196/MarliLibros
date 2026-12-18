@@ -2,10 +2,10 @@
 
 import { useEffect } from 'react';
 
-export function PrintLabelButton() {
+export function PrintLabelButton({ label = 'Imprimir', autoPrint = true }: { label?: string; autoPrint?: boolean } = {}) {
   useEffect(() => {
-    window.print();
-  }, []);
+    if (autoPrint) window.print();
+  }, [autoPrint]);
 
   return (
     <button
@@ -13,7 +13,7 @@ export function PrintLabelButton() {
       className="print:hidden px-5 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity"
       style={{ backgroundColor: '#345457' }}
     >
-      Imprimir
+      {label}
     </button>
   );
 }
